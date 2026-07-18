@@ -1,0 +1,1212 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=no">
+<meta name="theme-color" content="#B33939">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="default">
+<meta name="apple-mobile-web-app-title" content="老师">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" href="icon.svg" type="image/svg+xml">
+<link rel="apple-touch-icon" href="icon-180.png">
+<title>老师 Chinese Teacher</title>
+<style>
+  :root{
+    --red:#B33939; --red-dark:#8E2B2B; --gold:#D4A017; --gold-light:#F3E3BE;
+    --bg:#FAF6F0; --card:#FFFFFF; --ink:#2B2620; --ink-soft:#6E655A;
+    --green:#3E7C4F; --green-light:#E3F0E7; --red-light:#F7E3E3;
+    --border:#EAE2D6; --gold-text:#8a6a10; --shadow:0 2px 10px rgba(60,40,20,.08);
+    --radius:16px;
+  }
+  *{margin:0;padding:0;box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+  html,body{height:100%}
+  body{
+    font-family:-apple-system,BlinkMacSystemFont,"Segoe UI","PingFang SC","Hiragino Sans GB","Noto Sans SC",sans-serif;
+    background:var(--bg); color:var(--ink); max-width:560px; margin:0 auto;
+    display:flex; flex-direction:column;
+  }
+  header{
+    padding:18px 20px 10px; display:flex; align-items:baseline; justify-content:space-between;
+  }
+  header h1{font-size:20px; color:var(--red-dark); letter-spacing:.5px}
+  header .date{font-size:12px; color:var(--ink-soft)}
+  main{flex:1; overflow-y:auto; padding:4px 16px 90px}
+  .card{background:var(--card); border:1px solid var(--border); border-radius:var(--radius); box-shadow:var(--shadow); padding:16px; margin-bottom:14px}
+  .card h2{font-size:15px; margin-bottom:10px; color:var(--red-dark)}
+  .card h3{font-size:13px; margin:10px 0 6px; color:var(--ink-soft); font-weight:600}
+  /* ---------- bottom nav ---------- */
+  nav{
+    position:fixed; bottom:0; left:0; right:0; max-width:560px; margin:0 auto;
+    background:var(--card); border-top:1px solid var(--border);
+    display:flex; justify-content:space-around; padding:8px 0 max(10px, env(safe-area-inset-bottom));
+    z-index:50;
+  }
+  nav button{
+    background:none; border:none; font-size:11px; color:var(--ink-soft); cursor:pointer;
+    display:flex; flex-direction:column; align-items:center; gap:2px; width:25%; font-family:inherit;
+  }
+  nav button .ico{font-size:22px; line-height:1}
+  nav button.active{color:var(--red)}
+  nav button.active .ico{transform:scale(1.12)}
+  /* ---------- stats ---------- */
+  .stat-grid{display:grid; grid-template-columns:1fr 1fr; gap:10px}
+  .stat{background:var(--card); border:1px solid var(--border); border-radius:var(--radius); padding:14px; box-shadow:var(--shadow)}
+  .stat .num{font-size:26px; font-weight:700; color:var(--red-dark)}
+  .stat .num small{font-size:13px; color:var(--ink-soft); font-weight:400}
+  .stat .lbl{font-size:12px; color:var(--ink-soft); margin-top:2px}
+  .bar{height:8px; background:var(--gold-light); border-radius:4px; overflow:hidden; margin-top:8px}
+  .bar i{display:block; height:100%; background:var(--gold); border-radius:4px}
+  /* ---------- hanzi with tones ---------- */
+  .hz{display:inline-flex; flex-wrap:wrap; row-gap:2px}
+  .hz .ch{display:inline-flex; flex-direction:column; align-items:center; line-height:1}
+  .hz .tm{font-size:.6em; height:.8em; color:var(--red); font-weight:700; visibility:hidden}
+  .weak-item .hz{font-size:24px}
+  .hz.show-tones .tm{visibility:visible}
+  .hz .cc{font-size:1em}
+  .big-hz{font-size:40px}
+  .mid-hz{font-size:28px}
+  .py{color:var(--ink-soft); font-size:14px; margin-top:4px; display:none}
+  .show-py .py{display:block}
+  .toggles{display:flex; gap:8px; margin-bottom:12px}
+  .tog{
+    border:1px solid var(--border); background:var(--card); border-radius:20px; padding:5px 12px;
+    font-size:12px; color:var(--ink-soft); cursor:pointer; font-family:inherit;
+  }
+  .tog.on{background:var(--red); border-color:var(--red); color:#fff}
+  /* ---------- buttons ---------- */
+  .btn{
+    display:inline-block; border:none; border-radius:12px; padding:12px 18px; font-size:15px;
+    background:var(--red); color:#fff; cursor:pointer; font-family:inherit; font-weight:600;
+  }
+  .btn:active{transform:scale(.97)}
+  .btn.sec{background:var(--card); color:var(--red-dark); border:1.5px solid var(--red)}
+  .btn.ghost{background:none; color:var(--ink-soft); border:1px solid var(--border); font-weight:400}
+  .btn.small{padding:7px 12px; font-size:13px; border-radius:10px}
+  .btn:disabled{opacity:.45}
+  .btn-row{display:flex; gap:10px; flex-wrap:wrap; margin-top:12px}
+  /* ---------- quiz ---------- */
+  .opts{display:flex; flex-direction:column; gap:8px; margin-top:14px}
+  .opt{
+    border:1.5px solid var(--border); background:var(--card); border-radius:12px; padding:12px 14px;
+    font-size:16px; text-align:left; cursor:pointer; font-family:inherit; color:var(--ink);
+  }
+  .opt.correct{background:var(--green-light); border-color:var(--green); color:var(--green)}
+  .opt.wrong{background:var(--red-light); border-color:var(--red); color:var(--red-dark)}
+  .qprog{font-size:12px; color:var(--ink-soft); margin-bottom:8px}
+  .feedback{margin-top:12px; font-size:14px; padding:10px 12px; border-radius:10px; display:none}
+  .feedback.ok{display:block; background:var(--green-light); color:var(--green)}
+  .feedback.bad{display:block; background:var(--red-light); color:var(--red-dark)}
+  .center{text-align:center}
+  .speaker{
+    background:var(--gold-light); border:none; border-radius:50%; width:64px; height:64px; font-size:28px;
+    cursor:pointer; box-shadow:var(--shadow);
+  }
+  .mic{
+    background:var(--red); border:none; border-radius:50%; width:72px; height:72px; font-size:30px;
+    cursor:pointer; color:#fff; box-shadow:var(--shadow);
+  }
+  .mic.listening{animation:pulse 1s infinite; background:var(--green)}
+  @keyframes pulse{0%{box-shadow:0 0 0 0 rgba(62,124,79,.5)}70%{box-shadow:0 0 0 16px rgba(62,124,79,0)}100%{box-shadow:0 0 0 0 rgba(62,124,79,0)}}
+  /* ---------- review list ---------- */
+  .search{
+    width:100%; border:1px solid var(--border); border-radius:12px; padding:10px 14px; font-size:15px;
+    font-family:inherit; background:var(--card); margin-bottom:12px;
+  }
+  .wrow{
+    display:flex; align-items:center; justify-content:space-between; padding:12px 4px;
+    border-bottom:1px solid var(--border); cursor:pointer;
+  }
+  .wrow:last-child{border-bottom:none}
+  .wrow .l .en{font-size:12px; color:var(--ink-soft); margin-top:3px}
+  .wrow .r{display:flex; align-items:center; gap:8px}
+  .dots{display:flex; gap:3px}
+  .dot{width:8px; height:8px; border-radius:50%; background:var(--border)}
+  .dot.on{background:var(--gold)}
+  .wdetail{padding:6px 4px 14px; border-bottom:1px solid var(--border); font-size:14px; color:var(--ink-soft)}
+  .catpill{font-size:11px; background:var(--gold-light); color:var(--gold-text); border-radius:8px; padding:2px 8px; display:inline-block; margin-bottom:6px}
+  /* ---------- lesson sections ---------- */
+  .lsec{display:flex; align-items:center; justify-content:space-between; padding:14px; border:1.5px solid var(--border); border-radius:var(--radius); background:var(--card); margin-bottom:10px; cursor:pointer}
+  .lsec .t{font-size:16px; font-weight:600}
+  .lsec .d{font-size:12px; color:var(--ink-soft); margin-top:2px}
+  .lsec .done{color:var(--green); font-size:22px}
+  .weak-item{display:flex; justify-content:space-between; align-items:center; padding:8px 0; border-bottom:1px dashed var(--border); font-size:15px}
+  .weak-item:last-child{border:none}
+  .weak-item .why{font-size:11px; color:var(--red); background:var(--red-light); padding:2px 8px; border-radius:8px}
+  .sentence-line{margin:8px 0; line-height:1.5}
+  input.field, select.field{
+    width:100%; border:1px solid var(--border); border-radius:10px; padding:10px 12px; font-size:15px;
+    font-family:inherit; margin-bottom:8px; background:var(--card); color:var(--ink);
+  }
+  .note{font-size:12px; color:var(--ink-soft); line-height:1.5}
+  .score-big{font-size:44px; font-weight:800; color:var(--red-dark)}
+  .confetti{font-size:34px}
+
+  /* ---------- dark theme ---------- */
+  @media (prefers-color-scheme: dark){
+    :root{
+      --red:#D26060; --red-dark:#E08B8B; --gold:#D4A017; --gold-light:#453615; --gold-text:#E7C56A;
+      --bg:#211B14; --card:#2B241B; --ink:#EFE7D9; --ink-soft:#AB9E8D;
+      --green:#7DBB8E; --green-light:#243B2B; --red-light:#442222;
+      --border:#3A3128; --shadow:0 2px 10px rgba(0,0,0,.35);
+    }
+  }
+</style>
+</head>
+<body>
+<header>
+  <h1>老师 · Chinese Teacher</h1>
+  <span class="date" id="hdrDate"></span>
+</header>
+<main id="main"></main>
+<nav>
+  <button data-tab="dash" class="active"><span class="ico">📊</span>Dashboard</button>
+  <button data-tab="lesson"><span class="ico">📖</span>Lesson</button>
+  <button data-tab="review"><span class="ico">🀄</span>Review</button>
+  <button data-tab="test"><span class="ico">✏️</span>Test</button>
+</nav>
+
+<script>
+/* =====================================================================
+   VOCABULARY — extracted from Bailey's weekly class notebook photos.
+   To add a new week: ask Claude to read new Screenshots and append here,
+   or use the "+ Add word" button in the Review tab.
+   tones: 1-4, 5 = neutral. week = class date grouping.
+===================================================================== */
+const VOCAB = [
+ // ---- Breakfast & food (class notes, food pages) ----
+ {id:"youtiao",hz:"油条",py:"yóu tiáo",tones:[2,2],en:"fried dough stick",cat:"Food",week:"Food & Taste"},
+ {id:"doujiang",hz:"豆浆",py:"dòu jiāng",tones:[4,1],en:"soy milk",cat:"Food",week:"Food & Taste"},
+ {id:"fantuan",hz:"饭团",py:"fàn tuán",tones:[4,2],en:"rice ball",cat:"Food",week:"Food & Taste"},
+ {id:"cifan",hz:"粢饭",py:"cī fàn",tones:[1,4],en:"sticky rice roll",cat:"Food",week:"Food & Taste"},
+ {id:"rousong",hz:"肉松",py:"ròu sōng",tones:[4,1],en:"pork floss",cat:"Food",week:"Food & Taste"},
+ {id:"mifan",hz:"米饭",py:"mǐ fàn",tones:[3,4],en:"steamed rice",cat:"Food",week:"Food & Taste"},
+ {id:"chengzhi",hz:"橙汁",py:"chéng zhī",tones:[2,1],en:"orange juice",cat:"Food",week:"Food & Taste"},
+ {id:"jidanbing",hz:"鸡蛋饼",py:"jī dàn bǐng",tones:[1,4,3],en:"egg pancake",cat:"Food",week:"Food & Taste"},
+ {id:"jian",hz:"煎",py:"jiān",tones:[1],en:"to pan-fry",cat:"Cooking",week:"Food & Taste"},
+ {id:"zha",hz:"炸",py:"zhá",tones:[2],en:"to deep-fry",cat:"Cooking",week:"Food & Taste"},
+ {id:"zheng",hz:"蒸",py:"zhēng",tones:[1],en:"to steam",cat:"Cooking",week:"Food & Taste"},
+ {id:"kao",hz:"烤",py:"kǎo",tones:[3],en:"to roast / grill",cat:"Cooking",week:"Food & Taste"},
+ {id:"niunanmian",hz:"牛腩面",py:"niú nǎn miàn",tones:[2,3,4],en:"beef brisket noodles",cat:"Food",week:"Food & Taste"},
+ {id:"wan",hz:"碗",py:"wǎn",tones:[3],en:"bowl (measure word)",cat:"Food",week:"Food & Taste"},
+ {id:"xi",hz:"细",py:"xì",tones:[4],en:"thin / fine (noodles)",cat:"Food",week:"Food & Taste"},
+ // ---- Taste ----
+ {id:"weidao",hz:"味道",py:"wèi dào",tones:[4,4],en:"flavor / taste",cat:"Taste",week:"Food & Taste"},
+ {id:"suan",hz:"酸",py:"suān",tones:[1],en:"sour",cat:"Taste",week:"Food & Taste"},
+ {id:"tian",hz:"甜",py:"tián",tones:[2],en:"sweet",cat:"Taste",week:"Food & Taste"},
+ {id:"ku",hz:"苦",py:"kǔ",tones:[3],en:"bitter",cat:"Taste",week:"Food & Taste"},
+ {id:"la",hz:"辣",py:"là",tones:[4],en:"spicy",cat:"Taste",week:"Food & Taste"},
+ {id:"xian2",hz:"咸",py:"xián",tones:[2],en:"salty",cat:"Taste",week:"Food & Taste"},
+ {id:"dan",hz:"淡",py:"dàn",tones:[4],en:"bland / mild",cat:"Taste",week:"Food & Taste"},
+ {id:"xian1",hz:"鲜",py:"xiān",tones:[1],en:"fresh / umami",cat:"Taste",week:"Food & Taste"},
+ // ---- Texture ----
+ {id:"kougan",hz:"口感",py:"kǒu gǎn",tones:[3,3],en:"texture / mouthfeel",cat:"Texture",week:"Food & Taste"},
+ {id:"ruan",hz:"软",py:"ruǎn",tones:[3],en:"soft",cat:"Texture",week:"Food & Taste"},
+ {id:"ying",hz:"硬",py:"yìng",tones:[4],en:"hard",cat:"Texture",week:"Food & Taste"},
+ {id:"cui",hz:"脆",py:"cuì",tones:[4],en:"crispy",cat:"Texture",week:"Food & Taste"},
+ {id:"gan",hz:"干",py:"gān",tones:[1],en:"dry",cat:"Texture",week:"Food & Taste"},
+ // ---- Dining out ----
+ {id:"shijin",hz:"湿巾",py:"shī jīn",tones:[1,1],en:"wet wipes",cat:"Dining",week:"Food & Taste"},
+ {id:"haixian",hz:"海鲜",py:"hǎi xiān",tones:[3,1],en:"seafood",cat:"Dining",week:"Food & Taste"},
+ {id:"shousi",hz:"寿司",py:"shòu sī",tones:[4,1],en:"sushi",cat:"Dining",week:"Food & Taste"},
+ {id:"yinliao",hz:"饮料",py:"yǐn liào",tones:[3,4],en:"drinks / beverage",cat:"Dining",week:"Food & Taste"},
+ {id:"sushi2",hz:"素食",py:"sù shí",tones:[4,2],en:"vegetarian food",cat:"Dining",week:"Food & Taste"},
+ {id:"caidan",hz:"菜单",py:"cài dān",tones:[4,1],en:"menu",cat:"Dining",week:"Food & Taste"},
+ {id:"zhushi",hz:"主食",py:"zhǔ shí",tones:[3,2],en:"staple food",cat:"Dining",week:"Food & Taste"},
+ {id:"waimai",hz:"外卖",py:"wài mài",tones:[4,4],en:"takeout / delivery",cat:"Dining",week:"Food & Taste"},
+ {id:"jingjiu",hz:"敬酒",py:"jìng jiǔ",tones:[4,3],en:"to make a toast",cat:"Dining",week:"Food & Taste"},
+ {id:"guomin",hz:"过敏",py:"guò mǐn",tones:[4,3],en:"allergic / allergy",cat:"Dining",week:"Food & Taste"},
+ // ---- Sports (6/12/2026) ----
+ {id:"pingpangqiu",hz:"乒乓球",py:"pīng pāng qiú",tones:[1,1,2],en:"table tennis",cat:"Sports",week:"Sports (6/12)"},
+ {id:"yumaoqiu",hz:"羽毛球",py:"yǔ máo qiú",tones:[3,2,2],en:"badminton",cat:"Sports",week:"Sports (6/12)"},
+ {id:"lanqiu",hz:"篮球",py:"lán qiú",tones:[2,2],en:"basketball",cat:"Sports",week:"Sports (6/12)"},
+ {id:"wangqiu",hz:"网球",py:"wǎng qiú",tones:[3,2],en:"tennis",cat:"Sports",week:"Sports (6/12)"},
+ {id:"zuqiu",hz:"足球",py:"zú qiú",tones:[2,2],en:"soccer",cat:"Sports",week:"Sports (6/12)"},
+ {id:"ticao",hz:"体操",py:"tǐ cāo",tones:[3,1],en:"gymnastics",cat:"Sports",week:"Sports (6/12)"},
+ {id:"shoushang",hz:"受伤",py:"shòu shāng",tones:[4,1],en:"to get injured",cat:"Sports",week:"Sports (6/12)"},
+ {id:"shihe",hz:"适合",py:"shì hé",tones:[4,2],en:"to suit / suitable",cat:"Sports",week:"Sports (6/12)"},
+ {id:"liuxing",hz:"流行",py:"liú xíng",tones:[2,2],en:"popular / trendy",cat:"Sports",week:"Sports (6/12)"},
+ {id:"daochu",hz:"到处",py:"dào chù",tones:[4,4],en:"everywhere",cat:"Sports",week:"Sports (6/12)"},
+ {id:"jihu",hz:"几乎",py:"jī hū",tones:[1,1],en:"almost",cat:"Sports",week:"Sports (6/12)"},
+ {id:"puji",hz:"普及",py:"pǔ jí",tones:[3,2],en:"widespread / to popularize",cat:"Sports",week:"Sports (6/12)"},
+ {id:"yingxiang",hz:"影响",py:"yǐng xiǎng",tones:[3,3],en:"influence",cat:"Sports",week:"Sports (6/12)"},
+ {id:"jiankang",hz:"健康",py:"jiàn kāng",tones:[4,1],en:"health / healthy",cat:"Sports",week:"Sports (6/12)"},
+ {id:"shejiao",hz:"社交",py:"shè jiāo",tones:[4,1],en:"social (activity)",cat:"Sports",week:"Sports (6/12)"},
+ {id:"yundong",hz:"运动",py:"yùn dòng",tones:[4,4],en:"sports / exercise",cat:"Sports",week:"Sports (6/12)"},
+ {id:"nianqingren",hz:"年轻人",py:"nián qīng rén",tones:[2,1,2],en:"young people",cat:"Sports",week:"Sports (6/12)"},
+ // ---- Activities & places ----
+ {id:"dongwuyuan",hz:"动物园",py:"dòng wù yuán",tones:[4,4,2],en:"zoo",cat:"Activities",week:"Activities"},
+ {id:"pashan",hz:"爬山",py:"pá shān",tones:[2,1],en:"to hike / climb mountains",cat:"Activities",week:"Activities"},
+ {id:"huwaihuodong",hz:"户外活动",py:"hù wài huó dòng",tones:[4,4,2,4],en:"outdoor activities",cat:"Activities",week:"Activities"},
+ {id:"shatan",hz:"沙滩",py:"shā tān",tones:[1,1],en:"beach",cat:"Activities",week:"Activities"},
+ {id:"gongyuan",hz:"公园",py:"gōng yuán",tones:[1,2],en:"park",cat:"Activities",week:"Activities"},
+ {id:"jieshao",hz:"介绍",py:"jiè shào",tones:[4,4],en:"to introduce",cat:"Activities",week:"Activities"},
+ {id:"ganqing",hz:"感情",py:"gǎn qíng",tones:[3,2],en:"feelings / emotion",cat:"Activities",week:"Activities"},
+ {id:"jiujinshan",hz:"旧金山",py:"Jiù jīn shān",tones:[4,1,1],en:"San Francisco",cat:"Places",week:"Activities"},
+ {id:"guangzhou",hz:"广州",py:"Guǎng zhōu",tones:[3,1],en:"Guangzhou",cat:"Places",week:"Activities"},
+ {id:"chaozhou",hz:"潮州",py:"Cháo zhōu",tones:[2,1],en:"Chaozhou",cat:"Places",week:"Activities"},
+ {id:"qingyuan",hz:"清远",py:"Qīng yuǎn",tones:[1,3],en:"Qingyuan",cat:"Places",week:"Activities"},
+ {id:"conghua",hz:"从化",py:"Cóng huà",tones:[2,4],en:"Conghua",cat:"Places",week:"Activities"},
+ // ---- Travel & family (6/29/2026) ----
+ {id:"xiaweiyi",hz:"夏威夷",py:"Xià wēi yí",tones:[4,1,2],en:"Hawaii",cat:"Travel",week:"Travel & Family (6/29)"},
+ {id:"moxige",hz:"墨西哥",py:"Mò xī gē",tones:[4,1,1],en:"Mexico",cat:"Travel",week:"Travel & Family (6/29)"},
+ {id:"gaoerfu",hz:"打高尔夫球",py:"dǎ gāo ěr fū qiú",tones:[3,1,3,1,2],en:"to play golf",cat:"Travel",week:"Travel & Family (6/29)"},
+ {id:"chonglang",hz:"冲浪",py:"chōng làng",tones:[1,4],en:"to surf",cat:"Travel",week:"Travel & Family (6/29)"},
+ {id:"yuefu",hz:"岳父",py:"yuè fù",tones:[4,4],en:"father-in-law",cat:"Family",week:"Travel & Family (6/29)"},
+ {id:"yuemu",hz:"岳母",py:"yuè mǔ",tones:[4,3],en:"mother-in-law",cat:"Family",week:"Travel & Family (6/29)"},
+ {id:"zhaogu",hz:"照顾",py:"zhào gù",tones:[4,4],en:"to take care of",cat:"Family",week:"Travel & Family (6/29)"},
+ {id:"nianji",hz:"年纪",py:"nián jì",tones:[2,4],en:"age",cat:"Family",week:"Travel & Family (6/29)"},
+ {id:"xingquban",hz:"兴趣班",py:"xìng qù bān",tones:[4,4,1],en:"hobby class",cat:"Family",week:"Travel & Family (6/29)"},
+ {id:"xinwen",hz:"新闻",py:"xīn wén",tones:[1,2],en:"news",cat:"Travel",week:"Travel & Family (6/29)"},
+ {id:"shijiebei",hz:"世界杯",py:"shì jiè bēi",tones:[4,4,1],en:"World Cup",cat:"Travel",week:"Travel & Family (6/29)"},
+ // ---- Health & doctor (7/10/2026) ----
+ {id:"shufu",hz:"舒服",py:"shū fu",tones:[1,5],en:"comfortable",cat:"Health",week:"At the Doctor (7/10)"},
+ {id:"touteng",hz:"头疼",py:"tóu téng",tones:[2,2],en:"headache",cat:"Health",week:"At the Doctor (7/10)"},
+ {id:"fashao",hz:"发烧",py:"fā shāo",tones:[1,1],en:"fever",cat:"Health",week:"At the Doctor (7/10)"},
+ {id:"tiwen",hz:"体温",py:"tǐ wēn",tones:[3,1],en:"body temperature",cat:"Health",week:"At the Doctor (7/10)"},
+ {id:"sangzi",hz:"嗓子",py:"sǎng zi",tones:[3,5],en:"throat",cat:"Health",week:"At the Doctor (7/10)"},
+ {id:"liqi",hz:"力气",py:"lì qi",tones:[4,5],en:"strength / energy",cat:"Health",week:"At the Doctor (7/10)"},
+ {id:"kaiyao",hz:"开药",py:"kāi yào",tones:[1,4],en:"to prescribe medicine",cat:"Health",week:"At the Doctor (7/10)"},
+ {id:"xiuxi",hz:"休息",py:"xiū xi",tones:[1,5],en:"to rest",cat:"Health",week:"At the Doctor (7/10)"},
+ {id:"yisheng",hz:"医生",py:"yī shēng",tones:[1,1],en:"doctor",cat:"Health",week:"At the Doctor (7/10)"},
+ {id:"houzhen",hz:"候诊",py:"hòu zhěn",tones:[4,3],en:"to wait to see the doctor",cat:"Health",week:"At the Doctor (7/10)"},
+ {id:"liangxueya",hz:"量血压",py:"liáng xuè yā",tones:[2,4,1],en:"measure blood pressure",cat:"Health",week:"At the Doctor (7/10)"},
+ {id:"tizhong",hz:"体重",py:"tǐ zhòng",tones:[3,4],en:"body weight",cat:"Health",week:"At the Doctor (7/10)"},
+ {id:"shengao",hz:"身高",py:"shēn gāo",tones:[1,1],en:"height",cat:"Health",week:"At the Doctor (7/10)"},
+ {id:"yanxie",hz:"验血",py:"yàn xiě",tones:[4,3],en:"blood test",cat:"Health",week:"At the Doctor (7/10)"},
+ {id:"diaozhen",hz:"吊针",py:"diào zhēn",tones:[4,1],en:"IV drip",cat:"Health",week:"At the Doctor (7/10)"},
+ {id:"dayimiao",hz:"打疫苗",py:"dǎ yì miáo",tones:[3,4,2],en:"to get vaccinated",cat:"Health",week:"At the Doctor (7/10)"},
+ {id:"jijiu",hz:"急救",py:"jí jiù",tones:[2,4],en:"first aid",cat:"Health",week:"At the Doctor (7/10)"},
+ {id:"yandaxiaobian",hz:"验大小便",py:"yàn dà xiǎo biàn",tones:[4,4,3,4],en:"urine & stool test",cat:"Health",week:"At the Doctor (7/10)"},
+];
+
+/* Sentences from the notebook + natural combinations of learned words */
+const SENTENCES = [
+ {hz:"乒乓球被称为国球，几乎人人都能打几下。",py:"Pīngpāngqiú bèi chēngwéi guóqiú, jīhū rénrén dōu néng dǎ jǐ xià.",en:"Table tennis is called the national sport — almost everyone can play a little.",words:["pingpangqiu","jihu"]},
+ {hz:"羽毛球不容易受伤，很适合朋友一起玩。",py:"Yǔmáoqiú bù róngyì shòushāng, hěn shìhé péngyou yìqǐ wán.",en:"Badminton doesn't cause injuries easily — it's great for playing with friends.",words:["yumaoqiu","shoushang","shihe"]},
+ {hz:"篮球在年轻人中流行，学校里到处都有篮球场。",py:"Lánqiú zài niánqīngrén zhōng liúxíng, xuéxiào li dàochù dōu yǒu lánqiúchǎng.",en:"Basketball is popular among young people — schools have courts everywhere.",words:["lanqiu","nianqingren","liuxing","daochu"]},
+ {hz:"网球没有那么普及，但在大城市越来越热。",py:"Wǎngqiú méiyǒu nàme pǔjí, dàn zài dà chéngshì yuèláiyuè rè.",en:"Tennis is not as widespread, but it's getting hotter in big cities.",words:["wangqiu","puji"]},
+ {hz:"越来越多的人把运动当作一种健康和社交的活动。",py:"Yuèláiyuè duō de rén bǎ yùndòng dàngzuò yì zhǒng jiànkāng hé shèjiāo de huódòng.",en:"More and more people treat sports as a healthy and social activity.",words:["yundong","jiankang","shejiao"]},
+ {hz:"你哪里不舒服？",py:"Nǐ nǎlǐ bù shūfu?",en:"Where do you feel unwell?",words:["shufu"]},
+ {hz:"我头疼，有一点发烧。",py:"Wǒ tóuténg, yǒu yìdiǎn fāshāo.",en:"I have a headache and a slight fever.",words:["touteng","fashao"]},
+ {hz:"我帮你量一下体温。",py:"Wǒ bāng nǐ liáng yíxià tǐwēn.",en:"Let me take your temperature.",words:["tiwen"]},
+ {hz:"嗓子疼吗？不疼，就是没力气。",py:"Sǎngzi téng ma? Bù téng, jiùshì méi lìqi.",en:"Does your throat hurt? No, I just have no energy.",words:["sangzi","liqi"]},
+ {hz:"我给你开一些药，一天两次，多喝水，多休息。",py:"Wǒ gěi nǐ kāi yìxiē yào, yì tiān liǎng cì, duō hē shuǐ, duō xiūxi.",en:"I'll prescribe you some medicine — twice a day, drink more water, rest more.",words:["kaiyao","xiuxi"]},
+ {hz:"好的，谢谢医生。",py:"Hǎo de, xièxie yīshēng.",en:"Okay, thank you doctor.",words:["yisheng"]},
+ {hz:"我要三碗细牛腩面。",py:"Wǒ yào sān wǎn xì niúnǎn miàn.",en:"I want three bowls of thin beef brisket noodles.",words:["niunanmian","wan","xi"]},
+ {hz:"我早饭想吃油条和豆浆。",py:"Wǒ zǎofàn xiǎng chī yóutiáo hé dòujiāng.",en:"For breakfast I want fried dough sticks and soy milk.",words:["youtiao","doujiang"]},
+ {hz:"这个菜有点辣，但是味道很鲜。",py:"Zhège cài yǒudiǎn là, dànshì wèidào hěn xiān.",en:"This dish is a bit spicy, but the flavor is very fresh.",words:["la","weidao","xian1"]},
+ {hz:"我对海鲜过敏，不能吃寿司。",py:"Wǒ duì hǎixiān guòmǐn, bù néng chī shòusī.",en:"I'm allergic to seafood — I can't eat sushi.",words:["haixian","guomin","shousi"]},
+ {hz:"油条的口感很脆，米饭很软。",py:"Yóutiáo de kǒugǎn hěn cuì, mǐfàn hěn ruǎn.",en:"Fried dough sticks are crispy; rice is soft.",words:["kougan","cui","ruan","mifan"]},
+ {hz:"周末我们去爬山，然后去沙滩。",py:"Zhōumò wǒmen qù páshān, ránhòu qù shātān.",en:"This weekend we'll go hiking, then to the beach.",words:["pashan","shatan"]},
+ {hz:"我岳父岳母年纪大了，我要照顾他们。",py:"Wǒ yuèfù yuèmǔ niánjì dà le, wǒ yào zhàogù tāmen.",en:"My in-laws are getting old — I need to take care of them.",words:["yuefu","yuemu","nianji","zhaogu"]},
+ {hz:"明年我想去夏威夷冲浪，去墨西哥打高尔夫球。",py:"Míngnián wǒ xiǎng qù Xiàwēiyí chōnglàng, qù Mòxīgē dǎ gāo'ěrfū qiú.",en:"Next year I want to surf in Hawaii and golf in Mexico.",words:["xiaweiyi","chonglang","moxige","gaoerfu"]},
+ {hz:"点外卖以前，先看看菜单。",py:"Diǎn wàimài yǐqián, xiān kànkan càidān.",en:"Before ordering takeout, look at the menu first.",words:["waimai","caidan"]},
+ {hz:"护士帮我量血压和体重。",py:"Hùshi bāng wǒ liáng xuèyā hé tǐzhòng.",en:"The nurse measured my blood pressure and weight.",words:["liangxueya","tizhong"]},
+ {hz:"我们在旧金山的公园里做户外活动。",py:"Wǒmen zài Jiùjīnshān de gōngyuán li zuò hùwài huódòng.",en:"We do outdoor activities in a San Francisco park.",words:["jiujinshan","gongyuan","huwaihuodong"]},
+];
+
+const TONE_MARKS = {1:"ˉ",2:"ˊ",3:"ˇ",4:"ˋ",5:"·"};
+const SKILLS = ["rec","lis","spk","tone"];
+const SKILL_LABELS = {rec:"recognition",lis:"listening",spk:"speaking",tone:"tones"};
+const LS_KEY = "chineseTeacherState_v1";
+
+/* ===================== state ===================== */
+let state = loadState();
+function defaultState(){
+  return {
+    words:{},              // id -> {rec,lis,spk,tone, last:{skill:dateStr}, seen:0, right:0, wrong:0}
+    xp:0,
+    time:{total:0, byDay:{}},
+    lessons:{},            // dateStr -> {reading,speaking,listening}
+    tests:[],              // {date, score, total}
+    custom:[],             // user-added vocab entries
+    activity:{},           // dateStr -> true (for streak)
+    settings:{pinyin:false, tones:true, english:false}
+  };
+}
+function loadState(){
+  try{
+    const raw = localStorage.getItem(LS_KEY);
+    if(raw){ const s = JSON.parse(raw); return Object.assign(defaultState(), s); }
+  }catch(e){}
+  return defaultState();
+}
+function save(){ state.savedAt = Date.now(); localStorage.setItem(LS_KEY, JSON.stringify(state)); writeFile(); }
+function allVocab(){ return VOCAB.concat(state.custom||[]); }
+function wordState(id){
+  if(!state.words[id]) state.words[id] = {rec:0,lis:0,spk:0,tone:0,last:{},seen:0,right:0,wrong:0};
+  return state.words[id];
+}
+function bump(id, skill, ok){
+  const w = wordState(id);
+  w[skill] = Math.max(0, Math.min(5, (w[skill]||0) + (ok?1:-1)));
+  w.last[skill] = todayStr();
+  w.seen++; ok ? w.right++ : w.wrong++;
+  state.xp = (state.xp||0) + (ok ? 10 : 2);
+  state.activity[todayStr()] = true;
+  save();
+}
+
+/* ===================== helpers ===================== */
+const $ = sel => document.querySelector(sel);
+function todayStr(){ const d=new Date(); return d.getFullYear()+"-"+String(d.getMonth()+1).padStart(2,"0")+"-"+String(d.getDate()).padStart(2,"0"); }
+function hashStr(s){ let h=1779033703; for(let i=0;i<s.length;i++){h=Math.imul(h^s.charCodeAt(i),3432918353); h=(h<<13)|(h>>>19);} return h>>>0; }
+function mulberry32(a){ return function(){ a|=0; a=(a+0x6D2B79F5)|0; let t=Math.imul(a^(a>>>15),1|a); t=(t+Math.imul(t^(t>>>7),61|t))^t; return ((t^(t>>>14))>>>0)/4294967296; }; }
+function seededShuffle(arr, rnd){ const a=arr.slice(); for(let i=a.length-1;i>0;i--){const j=Math.floor(rnd()*(i+1)); [a[i],a[j]]=[a[j],a[i]];} return a; }
+function shuffle(arr){ return seededShuffle(arr, Math.random); }
+function esc(s){ return String(s).replace(/[&<>"]/g, c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c])); }
+function hanziHTML(word, size){
+  const chars = Array.from(word.hz);
+  let inner = "";
+  for(let i=0;i<chars.length;i++){
+    const t = (word.tones&&word.tones[i]) ? TONE_MARKS[word.tones[i]] : "";
+    inner += `<span class="ch"><span class="tm">${t}</span><span class="cc">${esc(chars[i])}</span></span>`;
+  }
+  return `<span class="hz ${size||""} ${state.settings.tones?"show-tones":""}">${inner}</span>`;
+}
+function masteryAvg(id){
+  const w = state.words[id];
+  if(!w) return 0;
+  return (w.rec+w.lis+w.spk+w.tone)/4;
+}
+function knownRec(id){ const w=state.words[id]; return w && w.rec>=2; }
+function knownSpk(id){ const w=state.words[id]; return w && w.spk>=2; }
+function userLevel(){
+  const seen = allVocab().filter(v=>state.words[v.id] && state.words[v.id].seen>0);
+  if(!seen.length) return 0;
+  const avg = seen.reduce((s,v)=>s+masteryAvg(v.id),0)/seen.length;
+  return avg; // 0..5
+}
+function daysSince(dateStr){
+  if(!dateStr) return 999;
+  return Math.floor((new Date(todayStr()) - new Date(dateStr))/86400000);
+}
+function isDue(id){
+  const w = state.words[id];
+  if(!w || w.seen===0) return true;
+  const lvl = Math.min(w.rec,w.lis,w.spk,w.tone);
+  const iv = [0,1,2,4,7,14][lvl];
+  const lastDates = Object.values(w.last);
+  const last = lastDates.length ? lastDates.sort().slice(-1)[0] : null;
+  return daysSince(last) >= iv;
+}
+function dueWords(){ return allVocab().filter(v=>isDue(v.id)); }
+function pickWeighted(n, rnd){
+  // prioritize: never-seen from newest week, then due words with lowest mastery
+  rnd = rnd || Math.random;
+  const vocab = allVocab();
+  const scored = vocab.map(v=>{
+    const w = state.words[v.id];
+    const unseenBoost = (!w||w.seen===0) ? 2 : 0;
+    return {v, score: unseenBoost + (5-masteryAvg(v.id)) + (isDue(v.id)?2:0) + rnd()};
+  });
+  scored.sort((a,b)=>b.score-a.score);
+  return scored.slice(0,n).map(s=>s.v);
+}
+function decoys(word, n, sameCat){
+  const pool = allVocab().filter(v=>v.id!==word.id && (!sameCat || v.cat===word.cat));
+  const extra = allVocab().filter(v=>v.id!==word.id && v.cat!==word.cat);
+  const picked = shuffle(pool).slice(0,n);
+  while(picked.length<n && extra.length) picked.push(shuffle(extra).find(e=>!picked.includes(e)));
+  return picked.filter(Boolean);
+}
+
+/* ===================== speech ===================== */
+let zhVoice = null;
+function pickVoice(){
+  const vs = speechSynthesis.getVoices().filter(v=>/^zh([-_]|$)/i.test(v.lang));
+  zhVoice = vs.find(v=>/CN|Hans|Xiaoxiao|Tingting|Huihui/i.test(v.name+v.lang)) || vs[0] || null;
+}
+if("speechSynthesis" in window){ pickVoice(); speechSynthesis.onvoiceschanged = pickVoice; }
+function speak(text, rate){
+  if(!("speechSynthesis" in window)) return;
+  speechSynthesis.cancel();
+  const u = new SpeechSynthesisUtterance(text);
+  u.lang = "zh-CN"; if(zhVoice) u.voice = zhVoice;
+  u.rate = rate || 0.85;
+  speechSynthesis.speak(u);
+}
+const SRClass = window.SpeechRecognition || window.webkitSpeechRecognition;
+function canListen(){ return !!SRClass; }
+function listenOnce(onResult, onEnd){
+  const r = new SRClass();
+  r.lang = "zh-CN"; r.interimResults = false; r.maxAlternatives = 3;
+  let got = false;
+  r.onresult = e=>{ got = true; const alts=[]; for(const res of e.results[0]) alts.push(res.transcript); onResult(alts); };
+  r.onerror = ()=>{ if(!got) onResult(null); };
+  r.onend = ()=>{ if(onEnd) onEnd(); };
+  r.start();
+  return r;
+}
+function hanziOnly(s){ return (s||"").replace(/[^一-鿿]/g,""); }
+function speechMatch(target, alts){
+  if(!alts) return false;
+  const t = hanziOnly(target);
+  return alts.some(a=>{
+    const h = hanziOnly(a);
+    if(!h) return false;
+    if(h.includes(t) || t.includes(h)) return true;
+    let overlap = 0;
+    for(const c of new Set(t)) if(h.includes(c)) overlap++;
+    return overlap / new Set(t).size >= 0.6;
+  });
+}
+
+/* ===================== time tracking ===================== */
+setInterval(()=>{
+  if(document.visibilityState==="visible"){
+    state.time.total += 15;
+    state.time.byDay[todayStr()] = (state.time.byDay[todayStr()]||0)+15;
+    if((state.time.byDay[todayStr()]||0) >= 120) state.activity[todayStr()] = true;
+    save();
+  }
+}, 15000);
+function fmtTime(sec){
+  const h = Math.floor(sec/3600), m = Math.round((sec%3600)/60);
+  return h>0 ? `${h}h ${m}m` : `${m}m`;
+}
+function streak(){
+  let n=0; const d=new Date();
+  if(!state.activity[todayStr()]) d.setDate(d.getDate()-1);
+  while(true){
+    const s = d.getFullYear()+"-"+String(d.getMonth()+1).padStart(2,"0")+"-"+String(d.getDate()).padStart(2,"0");
+    if(state.activity[s]){ n++; d.setDate(d.getDate()-1); } else break;
+  }
+  return n;
+}
+
+/* ===================== tabs ===================== */
+let currentTab = "dash";
+document.querySelectorAll("nav button").forEach(b=>{
+  b.onclick = ()=>{
+    document.querySelectorAll("nav button").forEach(x=>x.classList.remove("active"));
+    b.classList.add("active");
+    currentTab = b.dataset.tab; render();
+  };
+});
+function render(){
+  speechSynthesis && speechSynthesis.cancel();
+  const m = $("#main"); m.scrollTop = 0;
+  if(currentTab==="dash") renderDash(m);
+  else if(currentTab==="lesson") renderLessonHome(m);
+  else if(currentTab==="review") renderReview(m);
+  else renderTestHome(m);
+}
+$("#hdrDate").textContent = new Date().toLocaleDateString("en-US",{weekday:"short",month:"short",day:"numeric"});
+
+/* ===================== DASHBOARD ===================== */
+const XP_LEVELS = [[0,"新手 Newbie"],[250,"学生 Student"],[600,"学徒 Apprentice"],[1200,"高手 Pro"],[2200,"大师 Master"]];
+function xpInfo(){
+  const xp = state.xp||0;
+  let cur = XP_LEVELS[0], next = null;
+  for(const l of XP_LEVELS){ if(xp >= l[0]) cur = l; else { next = l; break; } }
+  const pct = next ? Math.round((xp-cur[0])/(next[0]-cur[0])*100) : 100;
+  return {xp, name:cur[1], next, pct};
+}
+function badges(){
+  const b = [];
+  if(state.tests.some(t=>t.score===t.total && t.total>=8)) b.push("🏆 Perfect test");
+  if(streak()>=7) b.push("🔥 7-day streak");
+  if(state.time.total>=5*3600) b.push("⏱️ 5 hours studied");
+  if(allVocab().filter(v=>knownRec(v.id)).length>=50) b.push("🀄 50 words");
+  return b;
+}
+function renderDash(m){
+  const vocab = allVocab();
+  const total = vocab.length;
+  const rec = vocab.filter(v=>knownRec(v.id)).length;
+  const spk = vocab.filter(v=>knownSpk(v.id)).length;
+  const seen = vocab.filter(v=>state.words[v.id] && state.words[v.id].seen>0);
+  const lvl = userLevel();
+  const lvlName = lvl<1?"Beginner":lvl<2?"Elementary":lvl<3?"Developing":lvl<4?"Confident":"Advanced";
+
+  // weak areas: seen words with lowest mastery
+  const weak = seen
+    .map(v=>{
+      const w = state.words[v.id];
+      const skills = SKILLS.map(s=>({s, val:w[s]})).sort((a,b)=>a.val-b.val);
+      return {v, avg:masteryAvg(v.id), worst:skills[0]};
+    })
+    .filter(x=>x.avg<3)
+    .sort((a,b)=>a.avg-b.avg)
+    .slice(0,6);
+
+  // per-category mastery
+  const cats = {};
+  vocab.forEach(v=>{ (cats[v.cat] = cats[v.cat]||[]).push(masteryAvg(v.id)); });
+  const catRows = Object.entries(cats).map(([c,arr])=>{
+    const pct = Math.round(arr.reduce((a,b)=>a+b,0)/arr.length/5*100);
+    return `<div style="margin:6px 0"><div style="display:flex;justify-content:space-between;font-size:13px"><span>${c}</span><span style="color:var(--ink-soft)">${pct}%</span></div><div class="bar"><i style="width:${pct}%"></i></div></div>`;
+  }).join("");
+
+  m.innerHTML = `
+    <div class="stat-grid">
+      <div class="stat"><div class="num">${rec}<small> / ${total}</small></div><div class="lbl">words I recognize 认识</div></div>
+      <div class="stat"><div class="num">${spk}<small> / ${total}</small></div><div class="lbl">words I can say 会说</div></div>
+      <div class="stat"><div class="num">${fmtTime(state.time.total)}</div><div class="lbl">total time · ${fmtTime(state.time.byDay[todayStr()]||0)} today</div></div>
+      <div class="stat"><div class="num">${streak()} 🔥</div><div class="lbl">day streak · level: ${lvlName}</div></div>
+    </div>
+    <div class="card" style="margin-top:14px">
+      <h2>${xpInfo().name} · ${xpInfo().xp} XP</h2>
+      <div class="bar"><i style="width:${xpInfo().pct}%"></i></div>
+      <p class="note" style="margin-top:6px">${xpInfo().next ? (xpInfo().next[0]-xpInfo().xp)+" XP to "+xpInfo().next[1] : "Max level — 大师!"}</p>
+      ${badges().length?`<div style="margin-top:8px;display:flex;gap:6px;flex-wrap:wrap">${badges().map(b=>`<span class="catpill">${b}</span>`).join("")}</div>`:""}
+    </div>
+    <div class="card">
+      <h2>Practice these 需要练习</h2>
+      ${weak.length ? weak.map(x=>`
+        <div class="weak-item">
+          <span>${hanziHTML(x.v)}</span>
+          <span class="why">${SKILL_LABELS[x.worst.s]}</span>
+        </div>`).join("")
+      : `<p class="note">Nothing yet — do a lesson or test and I'll spot your weak areas.</p>`}
+      ${weak.length? `<div class="btn-row"><button class="btn small" onclick="startTest(weakIds())">Practice now</button></div>`:""}
+    </div>
+    <div class="card">
+      <h2>Mastery by topic</h2>
+      ${catRows}
+    </div>
+    <div class="card">
+      <h2>Progress tracking</h2>
+      ${syncNeedsClick ? `
+        <p class="note">Your synced progress file is ready — one tap to reconnect it for this session.</p>
+        <div class="btn-row"><button class="btn small" onclick="resumeSync()">🔄 Reconnect progress file</button></div>`
+      : fileHandle ? `
+        <p class="note">✅ Auto-saving to <b>chinese-progress.json</b> — your progress is stored in the app folder every time you play.</p>`
+      : fsSupported() ? `
+        <p class="note">Progress saves in this browser automatically. For extra safety, link a progress file once — the app will then auto-save to <b>chinese-progress.json</b> in the app folder (pick the Chinese Teacher folder when asked).</p>
+        <div class="btn-row"><button class="btn small" onclick="linkFile()">🔗 Set up file auto-save</button></div>`
+      : `
+        <p class="note">Progress saves in this browser automatically.</p>`}
+    </div>`;
+}
+function weakIds(){
+  return allVocab()
+    .filter(v=>state.words[v.id] && state.words[v.id].seen>0 && masteryAvg(v.id)<3)
+    .sort((a,b)=>masteryAvg(a.id)-masteryAvg(b.id))
+    .slice(0,8).map(v=>v.id);
+}
+
+/* ===================== file-backed auto-save =====================
+   Mirrors progress to chinese-progress.json next to the app so it
+   survives browser resets and lets Claude read real stats. */
+let fileHandle = null, syncNeedsClick = false;
+function fsSupported(){ return "showSaveFilePicker" in window; }
+function idbOpen(){
+  return new Promise((res,rej)=>{
+    const r = indexedDB.open("ctFiles",1);
+    r.onupgradeneeded = ()=>r.result.createObjectStore("kv");
+    r.onsuccess = ()=>res(r.result); r.onerror = ()=>rej(r.error);
+  });
+}
+async function idbSet(k,v){ const db=await idbOpen(); return new Promise((res,rej)=>{ const t=db.transaction("kv","readwrite"); t.objectStore("kv").put(v,k); t.oncomplete=res; t.onerror=()=>rej(t.error); }); }
+async function idbGet(k){ const db=await idbOpen(); return new Promise((res,rej)=>{ const t=db.transaction("kv","readonly"); const q=t.objectStore("kv").get(k); q.onsuccess=()=>res(q.result); q.onerror=()=>rej(q.error); }); }
+async function linkFile(){
+  try{
+    fileHandle = await showSaveFilePicker({
+      suggestedName:"chinese-progress.json",
+      types:[{description:"JSON progress file", accept:{"application/json":[".json"]}}]
+    });
+    await idbSet("handle", fileHandle);
+    syncNeedsClick = false;
+    await flushFile();
+    render();
+  }catch(e){ /* user cancelled */ }
+}
+async function tryRestoreFile(){
+  if(!fsSupported()) return;
+  try{
+    const h = await idbGet("handle");
+    if(!h) return;
+    const perm = await h.queryPermission({mode:"readwrite"});
+    if(perm === "granted"){ fileHandle = h; await loadFromFile(); }
+    else { syncNeedsClick = true; if(currentTab==="dash") render(); }
+  }catch(e){}
+}
+async function resumeSync(){
+  try{
+    const h = await idbGet("handle");
+    if(!h) return;
+    const perm = await h.requestPermission({mode:"readwrite"});
+    if(perm === "granted"){ fileHandle = h; syncNeedsClick = false; await loadFromFile(); }
+  }catch(e){}
+  render();
+}
+async function loadFromFile(){
+  try{
+    const f = await fileHandle.getFile();
+    const txt = await f.text();
+    if(txt.trim()){
+      const fs = JSON.parse(txt);
+      if((fs.savedAt||0) > (state.savedAt||0)){
+        state = Object.assign(defaultState(), fs);
+        localStorage.setItem(LS_KEY, JSON.stringify(state));
+        render();
+        return;
+      }
+    }
+  }catch(e){}
+  flushFile();
+}
+let writeTimer = null;
+function writeFile(){
+  if(!fileHandle) return;
+  clearTimeout(writeTimer);
+  writeTimer = setTimeout(flushFile, 800);
+}
+async function flushFile(){
+  if(!fileHandle) return;
+  try{
+    const w = await fileHandle.createWritable();
+    await w.write(JSON.stringify(state, null, 1));
+    await w.close();
+  }catch(e){}
+}
+
+/* ===================== toggles ===================== */
+function togglesHTML(){
+  return `<div class="toggles">
+    <button class="tog ${state.settings.tones?"on":""}" onclick="flipSetting('tones')">声调 tones</button>
+    <button class="tog ${state.settings.pinyin?"on":""}" onclick="flipSetting('pinyin')">拼音 pinyin</button>
+    <button class="tog ${state.settings.english?"on":""}" onclick="flipSetting('english')">英文 english</button>
+  </div>`;
+}
+function flipSetting(k){ state.settings[k] = !state.settings[k]; save(); render(); if(activeRerender) activeRerender(); }
+let activeRerender = null;
+
+/* ===================== LESSON ===================== */
+function lessonToday(){
+  const key = todayStr();
+  const rnd = mulberry32(hashStr(key));
+  const focus = pickWeighted(6, rnd);
+  const rndS = mulberry32(hashStr(key+"s"));
+  const sentences = seededShuffle(SENTENCES, rndS).slice(0,3);
+  return {key, focus, sentences};
+}
+function lessonState(){
+  const k = todayStr();
+  if(!state.lessons[k]) state.lessons[k] = {reading:false, speaking:false, listening:false};
+  return state.lessons[k];
+}
+function renderLessonHome(m){
+  activeRerender = null;
+  const L = lessonToday(), ls = lessonState();
+  const lvl = userLevel();
+  const focusList = L.focus.map(v=>`
+    <div class="weak-item"><span>${hanziHTML(v,"")}${state.settings.pinyin?`&nbsp;<span style="font-size:13px;color:var(--ink-soft)">${esc(v.py)}</span>`:""}${state.settings.english?`&nbsp;<span style="font-size:12px;color:var(--ink-soft)">${esc(v.en)}</span>`:""}</span>
+    <button class="btn ghost small" onclick="event.stopPropagation();speak('${esc(v.hz)}')">🔊</button></div>`).join("");
+  const done = ls.reading && ls.speaking && ls.listening;
+  m.innerHTML = `
+    ${togglesHTML()}
+    <div class="card">
+      <h2>Lesson of the day 今日课 ${done?"✅":""}</h2>
+      <p class="note">Fresh every day, tuned to your level (${lvl.toFixed(1)}/5). Today's focus words:</p>
+      <div style="margin-top:8px">${focusList}</div>
+    </div>
+    <div class="lsec" onclick="startReading()">
+      <div><div class="t">📖 Reading 阅读</div><div class="d">3 sentences · comprehension · ~3 min</div></div>
+      <div class="done">${ls.reading?"✓":"›"}</div>
+    </div>
+    <div class="lsec" onclick="startSpeaking()">
+      <div><div class="t">🎙️ Speaking 说话</div><div class="d">say ${lvl>=2.5?"sentences":"words"} out loud · ~3 min</div></div>
+      <div class="done">${ls.speaking?"✓":"›"}</div>
+    </div>
+    <div class="lsec" onclick="startListening()">
+      <div><div class="t">👂 Listening 听力</div><div class="d">hear it, pick the meaning · ~3 min</div></div>
+      <div class="done">${ls.listening?"✓":"›"}</div>
+    </div>`;
+}
+
+/* ---- Reading section ---- */
+function startReading(){
+  const L = lessonToday();
+  let i = 0, correct = 0;
+  const m = $("#main");
+  function step(){
+    if(i >= L.sentences.length){
+      lessonState().reading = true; state.activity[todayStr()]=true; save();
+      sectionDone(m, "Reading done!", correct, L.sentences.length, renderLessonHome);
+      return;
+    }
+    const s = L.sentences[i];
+    const sWords = s.words.map(id=>allVocab().find(v=>v.id===id)).filter(Boolean);
+    const wrongs = shuffle(SENTENCES.filter(x=>x!==s)).slice(0,2).map(x=>x.en);
+    const opts = shuffle([{t:s.en,ok:true}, ...wrongs.map(t=>({t,ok:false}))]);
+    // sentence hanzi w/ tone marks unavailable per-char for sentences; show plain hanzi large + optional pinyin
+    m.innerHTML = `
+      ${togglesHTML()}
+      <div class="card ${state.settings.pinyin?"show-py":""}">
+        <div class="qprog">Reading · ${i+1} / ${L.sentences.length}</div>
+        <div class="mid-hz" style="line-height:1.6">${esc(s.hz)}</div>
+        <div class="py">${esc(s.py)}</div>
+        <button class="btn ghost small" style="margin-top:8px" onclick="speak('${esc(s.hz)}')">🔊 hear it</button>
+        <h3>What does it mean?</h3>
+        <div class="opts">${opts.map((o,j)=>`<button class="opt" data-ok="${o.ok}" onclick="answerReading(this)">${esc(o.t)}</button>`).join("")}</div>
+        <div class="feedback" id="fb"></div>
+        <div class="btn-row"><button class="btn" id="nextBtn" style="display:none" onclick="__next()">Next →</button></div>
+      </div>`;
+    window.answerReading = btn=>{
+      const ok = btn.dataset.ok==="true";
+      document.querySelectorAll(".opt").forEach(b=>{ b.disabled = true; if(b.dataset.ok==="true") b.classList.add("correct"); });
+      if(!ok) btn.classList.add("wrong"); else correct++;
+      sWords.forEach(w=>bump(w.id,"rec",ok));
+      const fb = $("#fb");
+      fb.className = "feedback "+(ok?"ok":"bad");
+      fb.innerHTML = (ok?"对了！ Correct!":"Not quite.")+" &nbsp;<em>"+esc(s.py)+"</em>";
+      $("#nextBtn").style.display = "inline-block";
+    };
+    window.__next = ()=>{ i++; step(); };
+    activeRerender = step;
+  }
+  step();
+}
+
+/* ---- Speaking section ---- */
+function startSpeaking(){
+  const L = lessonToday();
+  const advanced = userLevel() >= 2.5;
+  const items = advanced
+    ? L.sentences.map(s=>({hz:s.hz, py:s.py, en:s.en, ids:s.words}))
+    : L.focus.slice(0,4).map(v=>({hz:v.hz, py:v.py, en:v.en, ids:[v.id], word:v}));
+  let i = 0, correct = 0;
+  const m = $("#main");
+  function step(){
+    if(i >= items.length){
+      lessonState().speaking = true; state.activity[todayStr()]=true; save();
+      sectionDone(m, "Speaking done!", correct, items.length, renderLessonHome);
+      return;
+    }
+    const it = items[i];
+    const hzDisplay = it.word ? hanziHTML(it.word,"big-hz") : `<div class="mid-hz" style="line-height:1.6">${esc(it.hz)}</div>`;
+    m.innerHTML = `
+      ${togglesHTML()}
+      <div class="card center ${state.settings.pinyin?"show-py":""}">
+        <div class="qprog">Speaking · ${i+1} / ${items.length}</div>
+        <p class="note">Say this out loud in Mandarin:</p>
+        <div style="margin:14px 0">${hzDisplay}</div>
+        <div class="py">${esc(it.py)}</div>
+        ${state.settings.english?`<p class="note" style="margin-top:6px">${esc(it.en)}</p>`:""}
+        <div style="margin:18px 0">
+          ${canListen()
+            ? `<button class="mic" id="micBtn" onclick="doListen()">🎤</button><p class="note" style="margin-top:8px">tap, then speak</p>`
+            : `<p class="note">Speech recognition isn't available in this browser — listen and self-grade:</p>`}
+        </div>
+        <button class="btn ghost small" onclick="speak('${esc(it.hz)}')">🔊 hear the model</button>
+        <div class="feedback" id="fb"></div>
+        <div class="btn-row" style="justify-content:center" id="selfGrade" ${canListen()?'hidden':''}>
+          <button class="btn sec small" onclick="gradeSelf(true)">I said it right ✓</button>
+          <button class="btn ghost small" onclick="gradeSelf(false)">Need practice ✗</button>
+        </div>
+        <div class="btn-row" style="justify-content:center"><button class="btn" id="nextBtn" style="display:none" onclick="__next()">Next →</button></div>
+      </div>`;
+    window.doListen = ()=>{
+      const btn = $("#micBtn"); btn.classList.add("listening");
+      listenOnce(alts=>{
+        btn.classList.remove("listening");
+        const fb = $("#fb");
+        if(alts===null){ fb.className="feedback bad"; fb.textContent="Didn't catch that — try again, or self-grade below."; $("#selfGrade").hidden=false; return; }
+        const ok = speechMatch(it.hz, alts);
+        it.ids.forEach(id=>bump(id,"spk",ok));
+        if(ok) correct++;
+        fb.className = "feedback "+(ok?"ok":"bad");
+        fb.innerHTML = ok
+          ? `说得好！ I heard: <b>${esc(alts[0])}</b>`
+          : `I heard: <b>${esc(alts[0]||"…")}</b> — target: <b>${esc(it.hz)}</b> (${esc(it.py)}). Listen and try again!`;
+        $("#nextBtn").style.display = "inline-block";
+      });
+    };
+    window.gradeSelf = ok=>{
+      it.ids.forEach(id=>bump(id,"spk",ok));
+      if(ok) correct++;
+      const fb = $("#fb"); fb.className="feedback "+(ok?"ok":"bad");
+      fb.textContent = ok?"Nice! 加油！":"No problem — it'll come back in review.";
+      $("#nextBtn").style.display = "inline-block";
+    };
+    window.__next = ()=>{ i++; step(); };
+    activeRerender = step;
+  }
+  step();
+}
+
+/* ---- Listening section ---- */
+function startListening(){
+  const L = lessonToday();
+  const advanced = userLevel() >= 2.5;
+  const wordsPool = L.focus.slice(0,advanced?3:5);
+  const items = wordsPool.map(v=>({type:"word", v}));
+  if(advanced) L.sentences.slice(0,2).forEach(s=>items.push({type:"sent", s}));
+  let i = 0, correct = 0;
+  const m = $("#main");
+  function step(){
+    if(i >= items.length){
+      lessonState().listening = true; state.activity[todayStr()]=true; save();
+      sectionDone(m, "Listening done!", correct, items.length, renderLessonHome);
+      return;
+    }
+    const it = items[i];
+    const target = it.type==="word" ? it.v.hz : it.s.hz;
+    const answerEn = it.type==="word" ? it.v.en : it.s.en;
+    const ids = it.type==="word" ? [it.v.id] : it.s.words;
+    const sameCat = userLevel()>=2; // harder decoys as you improve
+    const wrongOpts = it.type==="word"
+      ? decoys(it.v,3,sameCat).map(d=>d.en)
+      : shuffle(SENTENCES.filter(x=>x!==it.s)).slice(0,3).map(x=>x.en);
+    const opts = shuffle([{t:answerEn,ok:true}, ...wrongOpts.map(t=>({t,ok:false}))]);
+    m.innerHTML = `
+      ${togglesHTML()}
+      <div class="card center">
+        <div class="qprog">Listening · ${i+1} / ${items.length}</div>
+        <p class="note">Listen, then pick the meaning:</p>
+        <div style="margin:16px 0"><button class="speaker" onclick="speak('${esc(target)}')">🔊</button></div>
+        <div class="opts" style="text-align:left">${opts.map(o=>`<button class="opt" data-ok="${o.ok}" onclick="answerLis(this)">${esc(o.t)}</button>`).join("")}</div>
+        <div class="feedback" id="fb"></div>
+        <div class="btn-row" style="justify-content:center"><button class="btn" id="nextBtn" style="display:none" onclick="__next()">Next →</button></div>
+      </div>`;
+    setTimeout(()=>speak(target), 400);
+    window.answerLis = btn=>{
+      const ok = btn.dataset.ok==="true";
+      document.querySelectorAll(".opt").forEach(b=>{ b.disabled=true; if(b.dataset.ok==="true") b.classList.add("correct"); });
+      if(!ok) btn.classList.add("wrong"); else correct++;
+      ids.forEach(id=>bump(id,"lis",ok));
+      const fb = $("#fb"); fb.className="feedback "+(ok?"ok":"bad");
+      const py = it.type==="word"?it.v.py:it.s.py;
+      fb.innerHTML = `${ok?"对了！":"It was:"} <b>${esc(target)}</b> — <em>${esc(py)}</em>`;
+      $("#nextBtn").style.display="inline-block";
+    };
+    window.__next = ()=>{ i++; step(); };
+    activeRerender = step;
+  }
+  step();
+}
+
+function sectionDone(m, title, correct, total, back){
+  state.xp = (state.xp||0) + 20 + (correct===total ? 15 : 0); save();
+  m.innerHTML = `
+    <div class="card center">
+      <div class="confetti">🎉</div>
+      <h2 style="margin:8px 0">${title}</h2>
+      <div class="score-big">${correct} / ${total}</div>
+      <p class="note" style="margin-top:6px">Progress saved. ${correct===total?"完美！Perfect!":"Missed words will show up in your reviews."}</p>
+      <div class="btn-row" style="justify-content:center"><button class="btn" onclick="renderLessonHome(document.querySelector('#main'))">Back to lesson</button></div>
+    </div>`;
+}
+
+/* ===================== REVIEW ===================== */
+let reviewQuery = "", expandedId = null;
+function renderReview(m){
+  activeRerender = ()=>renderReview($("#main"));
+  const vocab = allVocab().filter(v=>{
+    if(!reviewQuery) return true;
+    const q = reviewQuery.toLowerCase();
+    return v.hz.includes(reviewQuery) || v.py.toLowerCase().includes(q) || v.en.toLowerCase().includes(q);
+  });
+  const weeks = {};
+  vocab.forEach(v=>{ (weeks[v.week]=weeks[v.week]||[]).push(v); });
+  const weekOrder = Object.keys(weeks);
+  m.innerHTML = `
+    ${togglesHTML()}
+    <input class="search" placeholder="Search 搜索 (hanzi, pinyin, english)…" value="${esc(reviewQuery)}" oninput="reviewQuery=this.value;renderReview(document.querySelector('#main'))">
+    <div class="btn-row" style="margin:0 0 12px">
+      <button class="btn sec small" onclick="startFlash()">▶ Flashcard run</button>
+      <button class="btn ghost small" onclick="showAddWord()">＋ Add word</button>
+    </div>
+    ${weekOrder.map(wk=>`
+      <div class="card">
+        <h2>${esc(wk)} <span style="font-weight:400;color:var(--ink-soft);font-size:12px">· ${weeks[wk].length} words</span></h2>
+        ${weeks[wk].map(v=>{
+          const w = state.words[v.id]||{rec:0,lis:0,spk:0,tone:0};
+          const lvl = Math.round(masteryAvg(v.id));
+          const open = expandedId===v.id;
+          return `
+          <div class="wrow ${state.settings.pinyin?"show-py":""}" onclick="toggleWord('${v.id}')">
+            <div class="l">
+              <div>${hanziHTML(v,"mid-hz")}</div>
+              <div class="py">${esc(v.py)}</div>
+              ${state.settings.english?`<div class="en">${esc(v.en)}</div>`:""}
+            </div>
+            <div class="r">
+              <div class="dots">${[1,2,3,4,5].map(n=>`<span class="dot ${n<=lvl?"on":""}"></span>`).join("")}</div>
+              <button class="btn ghost small" onclick="event.stopPropagation();speak('${esc(v.hz)}')">🔊</button>
+            </div>
+          </div>
+          ${open?`<div class="wdetail">
+              <span class="catpill">${esc(v.cat)}</span>
+              <div>Recognition ${w.rec}/5 · Listening ${w.lis}/5 · Speaking ${w.spk}/5 · Tones ${w.tone}/5</div>
+              ${exampleFor(v)}
+            </div>`:""}`;
+        }).join("")}
+      </div>`).join("")}
+  `;
+}
+function exampleFor(v){
+  const s = SENTENCES.find(s=>s.words.includes(v.id) || s.hz.includes(v.hz));
+  if(!s) return "";
+  return `<div class="sentence-line" style="margin-top:8px">例句: ${esc(s.hz)}${state.settings.pinyin?`<br><em style="font-size:12px">${esc(s.py)}</em>`:""}${state.settings.english?`<br><span style="font-size:12px">${esc(s.en)}</span>`:""}
+    <button class="btn ghost small" style="margin-left:6px" onclick="event.stopPropagation();speak('${esc(s.hz)}')">🔊</button></div>`;
+}
+function toggleWord(id){ expandedId = (expandedId===id)?null:id; renderReview($("#main")); }
+
+/* ---- flashcards ---- */
+function startFlash(){
+  const cards = shuffle(dueWords().length?dueWords():allVocab()).slice(0,15);
+  let i = 0, flipped = false;
+  const m = $("#main");
+  function step(){
+    if(i>=cards.length){
+      m.innerHTML = `<div class="card center"><div class="confetti">🎉</div><h2 style="margin:8px 0">Review run done</h2>
+      <p class="note">${cards.length} cards reviewed.</p>
+      <div class="btn-row" style="justify-content:center"><button class="btn" onclick="renderReview(document.querySelector('#main'))">Back</button></div></div>`;
+      state.activity[todayStr()]=true; save();
+      return;
+    }
+    const v = cards[i];
+    m.innerHTML = `
+      ${togglesHTML()}
+      <div class="card center">
+        <div class="qprog">Flashcards · ${i+1} / ${cards.length}</div>
+        <div style="margin:22px 0 10px">${hanziHTML(v,"big-hz")}</div>
+        ${flipped?`
+          <div style="font-size:16px;color:var(--ink-soft)">${esc(v.py)}</div>
+          <div style="font-size:18px;margin-top:6px">${esc(v.en)}</div>
+          <button class="btn ghost small" style="margin-top:10px" onclick="speak('${esc(v.hz)}')">🔊</button>
+          <div class="btn-row" style="justify-content:center;margin-top:18px">
+            <button class="btn sec small" onclick="flashGrade(true)">Knew it ✓</button>
+            <button class="btn ghost small" onclick="flashGrade(false)">Forgot ✗</button>
+          </div>`
+        :`<div class="btn-row" style="justify-content:center;margin-top:18px">
+            <button class="btn" onclick="flashFlip()">Show answer</button>
+          </div>`}
+      </div>`;
+    window.flashFlip = ()=>{ flipped=true; step(); };
+    window.flashGrade = ok=>{ bump(v.id,"rec",ok); flipped=false; i++; step(); };
+    activeRerender = step;
+  }
+  step();
+}
+
+/* ---- add custom word ---- */
+function showAddWord(){
+  const m = $("#main");
+  m.innerHTML = `
+    <div class="card">
+      <h2>Add a word from class ＋</h2>
+      <p class="note" style="margin-bottom:10px">Tip: you can also drop new notebook photos in the Screenshots folder and ask Claude to add the whole week at once.</p>
+      <input class="field" id="awHz" placeholder="汉字 e.g. 谢谢">
+      <input class="field" id="awPy" placeholder="pinyin with tone numbers, e.g. xie4 xie5">
+      <input class="field" id="awEn" placeholder="English meaning">
+      <input class="field" id="awCat" placeholder="Category (e.g. Food)" value="My words">
+      <div class="btn-row">
+        <button class="btn" onclick="addWord()">Save word</button>
+        <button class="btn ghost" onclick="renderReview(document.querySelector('#main'))">Cancel</button>
+      </div>
+      <div class="feedback" id="fb"></div>
+    </div>`;
+}
+function numToMark(syl){
+  const m = syl.match(/^([a-züv]+)([1-5])$/i);
+  if(!m) return {py:syl, tone:5};
+  let [_, base, tone] = m; tone = +tone; base = base.replace(/v/g,"ü");
+  const marks = {a:"āáǎàa",e:"ēéěèe",i:"īíǐìi",o:"ōóǒòo",u:"ūúǔùu","ü":"ǖǘǚǜü"};
+  let idx = -1;
+  if(base.includes("a")) idx = base.indexOf("a");
+  else if(base.includes("e")) idx = base.indexOf("e");
+  else if(base.includes("ou")) idx = base.indexOf("o");
+  else { for(let i=base.length-1;i>=0;i--){ if("iouü".includes(base[i])){ idx=i; break; } } }
+  if(idx<0) return {py:base, tone};
+  const ch = base[idx];
+  return {py: base.slice(0,idx) + marks[ch][tone-1] + base.slice(idx+1), tone};
+}
+function addWord(){
+  const hz = $("#awHz").value.trim(), pyRaw = $("#awPy").value.trim(), en = $("#awEn").value.trim(), cat = $("#awCat").value.trim()||"My words";
+  const fb = $("#fb");
+  if(!hz || !pyRaw || !en){ fb.className="feedback bad"; fb.textContent="Fill in hanzi, pinyin and English."; return; }
+  const parts = pyRaw.split(/\s+/).map(numToMark);
+  const entry = {
+    id: "c_"+hashStr(hz+pyRaw).toString(36),
+    hz, py: parts.map(p=>p.py).join(" "), tones: parts.map(p=>p.tone),
+    en, cat, week: "My words"
+  };
+  state.custom.push(entry); save();
+  renderReview($("#main"));
+}
+
+/* ===================== TEST ===================== */
+function renderTestHome(m){
+  activeRerender = null;
+  const hist = state.tests.slice(-5).reverse();
+  m.innerHTML = `
+    <div class="card">
+      <h2>Test yourself 测验</h2>
+      <p class="note">A mixed test built from your words — recognition, listening, tones, speaking and fill-in-the-blank. It automatically targets what's due and what you find hard.</p>
+      <div class="btn-row">
+        <button class="btn" onclick="startTest(null,8)">Quick · 8 questions</button>
+        <button class="btn sec" onclick="startTest(null,14)">Full · 14 questions</button>
+      </div>
+    </div>
+    ${hist.length?`<div class="card"><h2>Recent results</h2>${hist.map(t=>`
+      <div class="weak-item"><span>${t.date}</span><b>${t.score} / ${t.total}</b></div>`).join("")}</div>`:""}
+  `;
+}
+function startTest(idFilter, n){
+  n = n || 8;
+  let pool = idFilter && idFilter.length ? idFilter.map(id=>allVocab().find(v=>v.id===id)).filter(Boolean) : pickWeighted(n);
+  while(pool.length < n) pool = pool.concat(pickWeighted(n-pool.length));
+  pool = pool.slice(0,n);
+  const advanced = userLevel() >= 2;
+  const qs = pool.map(v=>{
+    const w = wordState(v.id);
+    const weakest = SKILLS.map(s=>({s,val:w[s]})).sort((a,b)=>a.val-b.val)[0].s;
+    let type = weakest;
+    if(type==="spk" && !canListen() && Math.random()<0.5) type = "rec";
+    if(advanced && type==="rec" && Math.random()<0.4){
+      const s = SENTENCES.find(x=>x.words.includes(v.id) && x.hz.includes(v.hz));
+      if(s) return {v, type:"cloze", s};
+    }
+    return {v, type};
+  });
+  let i = 0, score = 0;
+  const m = $("#main");
+  function step(){
+    if(i>=qs.length){
+      state.tests.push({date:todayStr(), score, total:qs.length});
+      state.xp = (state.xp||0) + score*5 + (score===qs.length ? 30 : 0);
+      state.activity[todayStr()]=true; save();
+      m.innerHTML = `<div class="card center">
+        <div class="confetti">${score/qs.length>=0.8?"🏆":"🎉"}</div>
+        <h2 style="margin:8px 0">Test complete</h2>
+        <div class="score-big">${score} / ${qs.length}</div>
+        <p class="note">${score/qs.length>=0.8?"厉害！Excellent!":score/qs.length>=0.5?"不错! Keep going.":"Good practice — these words will come around again."}</p>
+        <p class="note" style="margin-top:6px">Dashboard and progress updated automatically.</p>
+        <div class="btn-row" style="justify-content:center">
+          <button class="btn" onclick="renderTestHome(document.querySelector('#main'))">Done</button>
+        </div></div>`;
+      return;
+    }
+    const q = qs[i];
+    const head = `<div class="qprog">Question ${i+1} / ${qs.length}</div>`;
+    if(q.type==="cloze") renderCloze(q);
+    else if(q.type==="rec") renderRec(q);
+    else if(q.type==="lis") renderLisQ(q);
+    else if(q.type==="tone") renderToneQ(q);
+    else renderSpkQ(q);
+
+    function finishQ(ok, revealHTML){
+      if(ok) score++;
+      const fb = $("#fb"); fb.className = "feedback "+(ok?"ok":"bad");
+      fb.innerHTML = (ok?"对了！ ":"") + revealHTML;
+      $("#nextBtn").style.display = "inline-block";
+      window.__next = ()=>{ i++; step(); };
+    }
+
+    function renderRec(q){
+      const opts = shuffle([{t:q.v.en,ok:true}, ...decoys(q.v,3,advanced).map(d=>({t:d.en,ok:false}))]);
+      m.innerHTML = `${head}<div class="card center">
+        <p class="note">What does this mean?</p>
+        <div style="margin:16px 0">${hanziHTML(q.v,"big-hz")}</div>
+        <div class="opts" style="text-align:left">${opts.map(o=>`<button class="opt" data-ok="${o.ok}" onclick="ansMC(this)">${esc(o.t)}</button>`).join("")}</div>
+        <div class="feedback" id="fb"></div>
+        <div class="btn-row" style="justify-content:center"><button class="btn" id="nextBtn" style="display:none" onclick="__next()">Next →</button></div></div>`;
+      window.ansMC = btn=>{
+        const ok = btn.dataset.ok==="true";
+        document.querySelectorAll(".opt").forEach(b=>{b.disabled=true; if(b.dataset.ok==="true")b.classList.add("correct");});
+        if(!ok) btn.classList.add("wrong");
+        bump(q.v.id,"rec",ok);
+        finishQ(ok, `<b>${esc(q.v.hz)}</b> — ${esc(q.v.py)} — ${esc(q.v.en)}`);
+      };
+    }
+    function renderLisQ(q){
+      const opts = shuffle([{t:q.v.en,ok:true}, ...decoys(q.v,3,advanced).map(d=>({t:d.en,ok:false}))]);
+      m.innerHTML = `${head}<div class="card center">
+        <p class="note">Listen and choose the meaning:</p>
+        <div style="margin:16px 0"><button class="speaker" onclick="speak('${esc(q.v.hz)}')">🔊</button></div>
+        <div class="opts" style="text-align:left">${opts.map(o=>`<button class="opt" data-ok="${o.ok}" onclick="ansMC(this)">${esc(o.t)}</button>`).join("")}</div>
+        <div class="feedback" id="fb"></div>
+        <div class="btn-row" style="justify-content:center"><button class="btn" id="nextBtn" style="display:none" onclick="__next()">Next →</button></div></div>`;
+      setTimeout(()=>speak(q.v.hz),400);
+      window.ansMC = btn=>{
+        const ok = btn.dataset.ok==="true";
+        document.querySelectorAll(".opt").forEach(b=>{b.disabled=true; if(b.dataset.ok==="true")b.classList.add("correct");});
+        if(!ok) btn.classList.add("wrong");
+        bump(q.v.id,"lis",ok);
+        finishQ(ok, `<b>${esc(q.v.hz)}</b> — ${esc(q.v.py)} — ${esc(q.v.en)}`);
+      };
+    }
+    function renderToneQ(q){
+      const correctPat = q.v.tones.join("-");
+      const pats = new Set([correctPat]);
+      while(pats.size<4){
+        const p = q.v.tones.map(()=>1+Math.floor(Math.random()*4)).join("-");
+        pats.add(p);
+      }
+      const opts = shuffle([...pats].map(p=>({t:p, ok:p===correctPat})));
+      m.innerHTML = `${head}<div class="card center">
+        <p class="note">Which Mandarin tones?</p>
+        <div style="margin:16px 0"><span class="hz big-hz">${Array.from(q.v.hz).map(c=>`<span class="ch"><span class="tm"></span><span class="cc">${esc(c)}</span></span>`).join("")}</span></div>
+        <div class="opts" style="text-align:left">${opts.map(o=>`<button class="opt" data-ok="${o.ok}" onclick="ansMC(this)">${o.t.split("-").map(t=>t+" "+TONE_MARKS[+t]).join(" · ")}</button>`).join("")}</div>
+        <div class="feedback" id="fb"></div>
+        <div class="btn-row" style="justify-content:center"><button class="btn" id="nextBtn" style="display:none" onclick="__next()">Next →</button></div></div>`;
+      window.ansMC = btn=>{
+        const ok = btn.dataset.ok==="true";
+        document.querySelectorAll(".opt").forEach(b=>{b.disabled=true; if(b.dataset.ok==="true")b.classList.add("correct");});
+        if(!ok) btn.classList.add("wrong");
+        bump(q.v.id,"tone",ok);
+        finishQ(ok, `<b>${esc(q.v.hz)}</b> — ${esc(q.v.py)}`);
+      };
+    }
+    function renderSpkQ(q){
+      m.innerHTML = `${head}<div class="card center">
+        <p class="note">大声说 · Say it out loud:</p>
+        <div style="margin:14px 0">${hanziHTML(q.v,"big-hz")}</div>
+        <div style="margin:16px 0">
+          ${canListen()?`<button class="mic" id="micBtn" onclick="doListenT()">🎤</button>`:`<p class="note">No speech recognition — self grade after listening.</p>`}
+        </div>
+        <button class="btn ghost small" onclick="speak('${esc(q.v.hz)}')">🔊 model</button>
+        <div class="feedback" id="fb"></div>
+        <div class="btn-row" style="justify-content:center" id="selfGrade" ${canListen()?"hidden":""}>
+          <button class="btn sec small" onclick="gradeT(true)">Said it right ✓</button>
+          <button class="btn ghost small" onclick="gradeT(false)">Missed it ✗</button>
+        </div>
+        <div class="btn-row" style="justify-content:center"><button class="btn" id="nextBtn" style="display:none" onclick="__next()">Next →</button></div></div>`;
+      window.doListenT = ()=>{
+        const b=$("#micBtn"); b.classList.add("listening");
+        listenOnce(alts=>{
+          b.classList.remove("listening");
+          if(alts===null){ const fb=$("#fb"); fb.className="feedback bad"; fb.textContent="Didn't catch it — try again or self-grade."; $("#selfGrade").hidden=false; return; }
+          const ok = speechMatch(q.v.hz, alts);
+          bump(q.v.id,"spk",ok);
+          finishQ(ok, ok?`I heard <b>${esc(alts[0])}</b> 👏`:`I heard <b>${esc(alts[0]||"…")}</b> — it should be <b>${esc(q.v.hz)}</b> (${esc(q.v.py)})`);
+        });
+      };
+      window.gradeT = ok=>{ bump(q.v.id,"spk",ok); finishQ(ok, `<b>${esc(q.v.hz)}</b> — ${esc(q.v.py)}`); };
+    }
+    function renderCloze(q){
+      const blanked = q.s.hz.replace(q.v.hz, "＿".repeat(Math.max(2,Array.from(q.v.hz).length)));
+      const opts = shuffle([{t:q.v.hz,ok:true}, ...decoys(q.v,3,true).map(d=>({t:d.hz,ok:false}))]);
+      m.innerHTML = `${head}<div class="card">
+        <p class="note">Fill in the blank 填空:</p>
+        <div class="mid-hz" style="line-height:1.6;margin:12px 0">${esc(blanked)}</div>
+        <div class="opts">${opts.map(o=>`<button class="opt" data-ok="${o.ok}" onclick="ansMC(this)" style="font-size:20px">${esc(o.t)}</button>`).join("")}</div>
+        <div class="feedback" id="fb"></div>
+        <div class="btn-row"><button class="btn" id="nextBtn" style="display:none" onclick="__next()">Next →</button></div></div>`;
+      window.ansMC = btn=>{
+        const ok = btn.dataset.ok==="true";
+        document.querySelectorAll(".opt").forEach(b=>{b.disabled=true; if(b.dataset.ok==="true")b.classList.add("correct");});
+        if(!ok) btn.classList.add("wrong");
+        bump(q.v.id,"rec",ok);
+        finishQ(ok, `${esc(q.s.hz)}<br><em style="font-size:13px">${esc(q.s.py)}</em>`);
+      };
+    }
+    activeRerender = step;
+  }
+  step();
+}
+
+/* ===================== boot ===================== */
+if("serviceWorker" in navigator){ navigator.serviceWorker.register("sw.js").catch(()=>{}); }
+
+render();
+tryRestoreFile();
+</script>
+</body>
+</html>
