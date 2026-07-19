@@ -856,8 +856,16 @@ async function tryRestoreFile(){
     if(!h) return;
     const perm = await h.queryPermission({mode:"readwrite"});
     if(perm === "granted"){ fileHandle = h; await loadFromFile(); }
-    else { syncNeedsClick = true; if(currentTab==="dash") render(); }
+    else {
+      syncNeedsClick = true;
+      if(currentTab==="dash") render();
+      armAutoReconnect(); // first click anywhere re-grants silently
+    }
   }catch(e){}
+}
+function armAutoReconnect(){
+  const once = ()=>{ document.removeEventListener("pointerdown", once, true); resumeSync(); };
+  document.addEventListener("pointerdown", once, true);
 }
 async function resumeSync(){
   try{
@@ -866,7 +874,7 @@ async function resumeSync(){
     const perm = await h.requestPermission({mode:"readwrite"});
     if(perm === "granted"){ fileHandle = h; syncNeedsClick = false; await loadFromFile(); }
   }catch(e){}
-  render();
+  if(currentTab==="dash") render(); // refresh the status card only when it's visible
 }
 async function loadFromFile(){
   try{
