@@ -134,7 +134,7 @@
   .weak-item:last-child{border:none}
   .weak-item .why{font-size:11px; color:var(--red); background:var(--red-light); padding:2px 8px; border-radius:8px}
   .sentence-line{margin:8px 0; line-height:1.5}
-  input.field, select.field{
+  input.field, select.field, textarea.field{
     width:100%; border:1px solid var(--border); border-radius:10px; padding:10px 12px; font-size:15px;
     font-family:inherit; margin-bottom:8px; background:var(--card); color:var(--ink);
   }
@@ -351,6 +351,195 @@ const SENTENCES = [
  {hz:"音乐从一个播放器出来，可能是音响。",py:"Yīnyuè cóng yí gè bōfàngqì chūlái, kěnéng shì yīnxiǎng.",en:"The music comes from a player — maybe a sound system.",words:["yinyue","bofangqi","yinxiang"]},
 ];
 
+/* =====================================================================
+   PASSAGES — original stories written from Bailey's studied vocab.
+   Net-new content (not repeats of class sentences). Each has 5-7
+   sentences, 2-3 glossed "stretch" words, and comprehension questions.
+   qs: correct answer first; options shuffled at render time.
+===================================================================== */
+const PASSAGES = [
+ {id:"p_square", title:"广场的早上", titleEn:"Morning on the Square",
+  s:[
+   {hz:"星期六早上七点，我们社区的广场很热闹。",py:"Xīngqīliù zǎoshang qī diǎn, wǒmen shèqū de guǎngchǎng hěn rènao.",en:"Saturday at 7am, our neighborhood square is very lively."},
+   {hz:"很多退休的人在空地上晨运。",py:"Hěn duō tuìxiū de rén zài kòngdì shang chényùn.",en:"Many retired people do morning exercise on the open ground."},
+   {hz:"一位老人把音响放在楼梯上，音乐很大声。",py:"Yí wèi lǎorén bǎ yīnxiǎng fàng zài lóutī shang, yīnyuè hěn dàshēng.",en:"An old man put a speaker on the steps — the music is loud."},
+   {hz:"前面有四个领舞的女人，她们的衣服很有年代感。",py:"Qiánmiàn yǒu sì gè lǐngwǔ de nǚrén, tāmen de yīfu hěn yǒu niándàigǎn.",en:"In front are four lead dancers whose clothes have a real retro feel."},
+   {hz:"我岳母每天都来跳广场舞，她说这是最好的运动。",py:"Wǒ yuèmǔ měitiān dōu lái tiào guǎngchǎngwǔ, tā shuō zhè shì zuì hǎo de yùndòng.",en:"My mother-in-law comes plaza dancing every day — she says it's the best exercise."},
+   {hz:"热身以后，大家一起跳一个小时。",py:"Rèshēn yǐhòu, dàjiā yìqǐ tiào yí gè xiǎoshí.",en:"After warming up, everyone dances together for an hour."}],
+  gloss:[{hz:"热闹",py:"rènao",en:"lively / bustling"},{hz:"楼梯",py:"lóutī",en:"stairs"},{hz:"大声",py:"dàshēng",en:"loud"}],
+  words:["guangchang","chenyun","tuixiu","yinxiang","guangchangwu","reshen","niandaigan","yuemu","shequ","kongdi","lingwu"],
+  qs:[
+   {q:"When is the square lively?", correct:"Saturday at 7 in the morning", wrong:["Sunday evening","Weekday at noon","Saturday at night"]},
+   {q:"What did the old man put on the stairs?", correct:"A speaker", wrong:["A music player","A bowl of noodles","His jacket"]},
+   {q:"Why does the mother-in-law come every day?", correct:"She thinks it's the best exercise", wrong:["She is the lead dancer","To chat with neighbors","Her doctor told her to"]}]},
+ {id:"p_breakfast", title:"给家人买早饭", titleEn:"Buying Breakfast for the Family",
+  s:[
+   {hz:"星期天早上，我去超市旁边的小店买早饭。",py:"Xīngqītiān zǎoshang, wǒ qù chāoshì pángbiān de xiǎo diàn mǎi zǎofàn.",en:"Sunday morning I go to the little shop next to the supermarket to buy breakfast."},
+   {hz:"店里人很多，我排队排了十分钟。",py:"Diàn li rén hěn duō, wǒ páiduì pái le shí fēnzhōng.",en:"The shop was crowded — I queued for ten minutes."},
+   {hz:"我买了三根油条、两杯豆浆，还有一个粢饭。",py:"Wǒ mǎi le sān gēn yóutiáo, liǎng bēi dòujiāng, hái yǒu yí gè cīfàn.",en:"I bought three fried dough sticks, two soy milks, and a sticky rice roll."},
+   {hz:"粢饭里面有肉松和鸡蛋，口感又软又脆。",py:"Cīfàn lǐmiàn yǒu ròusōng hé jīdàn, kǒugǎn yòu ruǎn yòu cuì.",en:"The rice roll has pork floss and egg inside — soft and crispy at the same time."},
+   {hz:"我岳父不喝豆浆，他只要一杯橙汁。",py:"Wǒ yuèfù bù hē dòujiāng, tā zhǐ yào yì bēi chéngzhī.",en:"My father-in-law doesn't drink soy milk — he only wants orange juice."},
+   {hz:"回家以后，大家说今天的早饭味道很鲜，太好吃了。",py:"Huí jiā yǐhòu, dàjiā shuō jīntiān de zǎofàn wèidào hěn xiān, tài hǎochī le.",en:"Back home, everyone said today's breakfast tasted really fresh — delicious."}],
+  gloss:[{hz:"排队",py:"páiduì",en:"to queue / line up"},{hz:"根",py:"gēn",en:"measure word for long thin things"}],
+  words:["chaoshi","youtiao","doujiang","cifan","rousong","kougan","ruan","cui","yuefu","chengzhi","weidao","xian1"],
+  qs:[
+   {q:"How long did the narrator queue?", correct:"Ten minutes", wrong:["Five minutes","Half an hour","They didn't queue"]},
+   {q:"What does the father-in-law want to drink?", correct:"Orange juice", wrong:["Soy milk","Tea","Water"]},
+   {q:"What is inside the sticky rice roll?", correct:"Pork floss and egg", wrong:["Beef brisket","Sushi and seafood","Only rice"]}]},
+ {id:"p_doctor", title:"看医生", titleEn:"Seeing the Doctor",
+  s:[
+   {hz:"上个星期我不舒服，头疼，还有一点发烧。",py:"Shàng gè xīngqī wǒ bù shūfu, tóuténg, hái yǒu yìdiǎn fāshāo.",en:"Last week I felt unwell — a headache and a slight fever."},
+   {hz:"我去诊所候诊，等了半个小时。",py:"Wǒ qù zhěnsuǒ hòuzhěn, děng le bàn gè xiǎoshí.",en:"I went to the clinic to wait for the doctor — waited half an hour."},
+   {hz:"护士先帮我量体温和血压，三十八度五。",py:"Hùshi xiān bāng wǒ liáng tǐwēn hé xuèyā, sānshíbā dù wǔ.",en:"The nurse first took my temperature and blood pressure — 38.5 degrees."},
+   {hz:"医生问我嗓子疼不疼，我说不疼，就是没力气。",py:"Yīshēng wèn wǒ sǎngzi téng bu téng, wǒ shuō bù téng, jiùshì méi lìqi.",en:"The doctor asked if my throat hurt; I said no, I just had no energy."},
+   {hz:"他给我开了一些药，让我一天吃两次。",py:"Tā gěi wǒ kāi le yìxiē yào, ràng wǒ yì tiān chī liǎng cì.",en:"He prescribed some medicine — twice a day."},
+   {hz:"他还说要多喝水，多休息，不要做运动。",py:"Tā hái shuō yào duō hē shuǐ, duō xiūxi, bú yào zuò yùndòng.",en:"He also said drink more water, rest more, and no exercise."},
+   {hz:"三天以后，我就好了。",py:"Sān tiān yǐhòu, wǒ jiù hǎo le.",en:"Three days later I was fine."}],
+  gloss:[{hz:"诊所",py:"zhěnsuǒ",en:"clinic"},{hz:"护士",py:"hùshi",en:"nurse"}],
+  words:["shufu","touteng","fashao","houzhen","tiwen","liangxueya","sangzi","liqi","kaiyao","xiuxi","yisheng","yundong"],
+  qs:[
+   {q:"What was the narrator's temperature?", correct:"38.5 degrees", wrong:["37.5 degrees","39.5 degrees","It was normal"]},
+   {q:"What did the doctor say NOT to do?", correct:"Exercise", wrong:["Drink water","Rest","Eat twice a day"]},
+   {q:"How often should the medicine be taken?", correct:"Twice a day", wrong:["Once a day","Three times a day","Only when feverish"]}]},
+ {id:"p_shequ", title:"我们的社区", titleEn:"Our Neighborhood",
+  s:[
+   {hz:"我们的社区不大，但是很方便。",py:"Wǒmen de shèqū bú dà, dànshì hěn fāngbiàn.",en:"Our neighborhood isn't big, but it's very convenient."},
+   {hz:"走五分钟就有一个超市，东西很便宜。",py:"Zǒu wǔ fēnzhōng jiù yǒu yí gè chāoshì, dōngxi hěn piányi.",en:"A five-minute walk gets you to a supermarket where things are cheap."},
+   {hz:"我的邻居很多是移民，有的从广州来，有的从印度来。",py:"Wǒ de línjū hěn duō shì yímín, yǒude cóng Guǎngzhōu lái, yǒude cóng Yìndù lái.",en:"Many of my neighbors are immigrants — some from Guangzhou, some from India."},
+   {hz:"有时候我们在车库前面聊天，聊孩子的教育。",py:"Yǒushíhou wǒmen zài chēkù qiánmiàn liáotiān, liáo háizi de jiàoyù.",en:"Sometimes we chat in front of the garage about the kids' education."},
+   {hz:"邻居说私立学校太贵了，他更喜欢公立的。",py:"Línjū shuō sīlì xuéxiào tài guì le, tā gèng xǐhuan gōnglì de.",en:"A neighbor says private school is too expensive — he prefers public."},
+   {hz:"周末大家一起在公园散步，感情越来越好。",py:"Zhōumò dàjiā yìqǐ zài gōngyuán sànbù, gǎnqíng yuèláiyuè hǎo.",en:"On weekends we all walk in the park together — we keep growing closer."}],
+  gloss:[{hz:"方便",py:"fāngbiàn",en:"convenient"},{hz:"便宜",py:"piányi",en:"cheap"},{hz:"公立",py:"gōnglì",en:"public (school)"}],
+  words:["shequ","chaoshi","linju","yimin","guangzhou","yindu","cheku","liaotian","jiaoyu","silixuexiao","gongyuan","sanbu","ganqing","youshihou"],
+  qs:[
+   {q:"Where are the narrator's neighbors from?", correct:"Guangzhou and India", wrong:["Hawaii and Mexico","Chaozhou and Qingyuan","San Francisco"]},
+   {q:"What do they chat about in front of the garage?", correct:"The kids' education", wrong:["The World Cup","Supermarket prices","Plaza dancing"]},
+   {q:"Why does the neighbor prefer public school?", correct:"Private school is too expensive", wrong:["It is closer to home","The teachers are better","His kids chose it"]}]},
+ {id:"p_weekend", title:"周末计划", titleEn:"Weekend Plans",
+  s:[
+   {hz:"这个周末天气很好，空气也很干净。",py:"Zhège zhōumò tiānqì hěn hǎo, kōngqì yě hěn gānjìng.",en:"The weather this weekend is great, and the air is clean."},
+   {hz:"星期六早上我们先去爬山，山不高，很适合户外活动。",py:"Xīngqīliù zǎoshang wǒmen xiān qù páshān, shān bù gāo, hěn shìhé hùwài huódòng.",en:"Saturday morning we'll hike first — the mountain isn't high, perfect for outdoor activities."},
+   {hz:"中午我们在公园野餐，吃寿司和饭团。",py:"Zhōngwǔ wǒmen zài gōngyuán yěcān, chī shòusī hé fàntuán.",en:"At noon we'll picnic in the park with sushi and rice balls."},
+   {hz:"下午去沙滩游泳，或者打匹克球。",py:"Xiàwǔ qù shātān yóuyǒng, huòzhě dǎ pǐkèqiú.",en:"In the afternoon, swim at the beach or play pickleball."},
+   {hz:"星期天我想在家休息，看世界杯的新闻。",py:"Xīngqītiān wǒ xiǎng zài jiā xiūxi, kàn Shìjièbēi de xīnwén.",en:"Sunday I want to rest at home and catch World Cup news."},
+   {hz:"如果有时间，我还要跟朋友去打羽毛球。",py:"Rúguǒ yǒu shíjiān, wǒ hái yào gēn péngyou qù dǎ yǔmáoqiú.",en:"If there's time, I'll also play badminton with friends."}],
+  gloss:[{hz:"干净",py:"gānjìng",en:"clean"},{hz:"野餐",py:"yěcān",en:"picnic"}],
+  words:["kongqi","pashan","shihe","huwaihuodong","gongyuan","shousi","fantuan","shatan","youyong","pikeqiu","xiuxi","shijiebei","xinwen","yumaoqiu"],
+  qs:[
+   {q:"What's the plan for Saturday morning?", correct:"Hiking", wrong:["Swimming at the beach","A picnic","Badminton with friends"]},
+   {q:"Where will they picnic?", correct:"In the park", wrong:["On the beach","On the mountain","At home"]},
+   {q:"What does the narrator want to do on Sunday?", correct:"Rest at home and watch World Cup news", wrong:["Play pickleball","Go hiking again","Go to the supermarket"]}]},
+ {id:"p_sports", title:"公司的比赛", titleEn:"The Company Tournament",
+  s:[
+   {hz:"我们公司上个月有一个运动比赛。",py:"Wǒmen gōngsī shàng gè yuè yǒu yí gè yùndòng bǐsài.",en:"Our company had a sports tournament last month."},
+   {hz:"年轻人都想打篮球，因为篮球在学校里最流行。",py:"Niánqīngrén dōu xiǎng dǎ lánqiú, yīnwèi lánqiú zài xuéxiào li zuì liúxíng.",en:"The young people all wanted basketball — it's the most popular at school."},
+   {hz:"我选择了乒乓球，几乎每个中国人都会打一点。",py:"Wǒ xuǎnzé le pīngpāngqiú, jīhū měi gè Zhōngguórén dōu huì dǎ yìdiǎn.",en:"I chose table tennis — almost every Chinese person can play a little."},
+   {hz:"我的同事觉得羽毛球不容易受伤，更适合他。",py:"Wǒ de tóngshì juéde yǔmáoqiú bù róngyì shòushāng, gèng shìhé tā.",en:"My colleague felt badminton doesn't cause injuries easily — better for him."},
+   {hz:"最后我们都没有赢，但是大家很健康，也很开心。",py:"Zuìhòu wǒmen dōu méiyǒu yíng, dànshì dàjiā hěn jiànkāng, yě hěn kāixīn.",en:"In the end none of us won, but everyone was healthy and happy."},
+   {hz:"对比之下，一起运动比赢更重要。",py:"Duìbǐ zhī xià, yìqǐ yùndòng bǐ yíng gèng zhòngyào.",en:"By comparison, exercising together matters more than winning."}],
+  gloss:[{hz:"公司",py:"gōngsī",en:"company"},{hz:"比赛",py:"bǐsài",en:"competition / tournament"},{hz:"赢",py:"yíng",en:"to win"}],
+  words:["yundong","nianqingren","lanqiu","liuxing","xuanze","pingpangqiu","jihu","yumaoqiu","shoushang","shihe","jiankang","duibi"],
+  qs:[
+   {q:"Which sport did the narrator choose?", correct:"Table tennis", wrong:["Basketball","Badminton","Soccer"]},
+   {q:"Why did the colleague pick badminton?", correct:"It doesn't cause injuries easily", wrong:["It is most popular at school","He always wins","The company chose it for him"]},
+   {q:"What was more important than winning?", correct:"Exercising together", wrong:["Being young","Choosing the right sport","The prize"]}]},
+ {id:"p_hawaii", title:"夏威夷计划", titleEn:"The Hawaii Plan",
+  s:[
+   {hz:"明年一月，我们要带岳父岳母去夏威夷度假。",py:"Míngnián yīyuè, wǒmen yào dài yuèfù yuèmǔ qù Xiàwēiyí dùjià.",en:"Next January we're taking my in-laws to Hawaii for a vacation."},
+   {hz:"他们年纪大了，我们要好好照顾他们。",py:"Tāmen niánjì dà le, wǒmen yào hǎohǎo zhàogù tāmen.",en:"They're getting older, so we need to take good care of them."},
+   {hz:"我最想做的事是冲浪。",py:"Wǒ zuì xiǎng zuò de shì shì chōnglàng.",en:"The thing I most want to do is surf."},
+   {hz:"我太太想在沙滩上休息，看大海。",py:"Wǒ tàitai xiǎng zài shātān shang xiūxi, kàn dàhǎi.",en:"My wife wants to rest on the beach and look at the sea."},
+   {hz:"岳父想打高尔夫球，岳母想去画廊看画。",py:"Yuèfù xiǎng dǎ gāo'ěrfū qiú, yuèmǔ xiǎng qù huàláng kàn huà.",en:"Father-in-law wants to golf; mother-in-law wants to see paintings at a gallery."},
+   {hz:"我们还在对比几个酒店，想选择一个离沙滩近的。",py:"Wǒmen hái zài duìbǐ jǐ gè jiǔdiàn, xiǎng xuǎnzé yí gè lí shātān jìn de.",en:"We're still comparing hotels — we want to choose one near the beach."}],
+  gloss:[{hz:"度假",py:"dùjià",en:"to vacation"},{hz:"太太",py:"tàitai",en:"wife"},{hz:"酒店",py:"jiǔdiàn",en:"hotel"}],
+  words:["yuefu","yuemu","xiaweiyi","nianji","zhaogu","chonglang","shatan","gaoerfu","hualang","duibi","xuanze","xiuxi"],
+  qs:[
+   {q:"Who is coming on the Hawaii trip?", correct:"The narrator's parents-in-law", wrong:["The neighbors","Colleagues from work","Friends from class"]},
+   {q:"What does the father-in-law want to do?", correct:"Play golf", wrong:["Surf","Visit a gallery","Swim in the sea"]},
+   {q:"What kind of hotel do they want?", correct:"One close to the beach", wrong:["The cheapest one","One with a golf course","One near a gallery"]}]},
+ {id:"p_restaurant", title:"在海鲜餐厅", titleEn:"At the Seafood Restaurant",
+  s:[
+   {hz:"昨天晚上我们去一家海鲜餐厅吃饭。",py:"Zuótiān wǎnshang wǒmen qù yì jiā hǎixiān cāntīng chīfàn.",en:"Last night we went to a seafood restaurant."},
+   {hz:"我先看菜单，问服务员有没有素食。",py:"Wǒ xiān kàn càidān, wèn fúwùyuán yǒu méiyǒu sùshí.",en:"I looked at the menu first and asked the server about vegetarian options."},
+   {hz:"因为我太太对海鲜过敏，不能吃虾。",py:"Yīnwèi wǒ tàitai duì hǎixiān guòmǐn, bù néng chī xiā.",en:"Because my wife is allergic to seafood — she can't eat shrimp."},
+   {hz:"我们点了烤鱼和蒸菜，味道有点辣，但是很鲜。",py:"Wǒmen diǎn le kǎo yú hé zhēng cài, wèidào yǒudiǎn là, dànshì hěn xiān.",en:"We ordered roasted fish and steamed vegetables — a little spicy but very fresh."},
+   {hz:"鱼的口感很软，青菜很脆，一点也不干。",py:"Yú de kǒugǎn hěn ruǎn, qīngcài hěn cuì, yìdiǎn yě bù gān.",en:"The fish was soft, the greens crispy — not dry at all."},
+   {hz:"吃完饭，朋友们敬酒，大家聊天聊到很晚。",py:"Chī wán fàn, péngyoumen jìngjiǔ, dàjiā liáotiān liáo dào hěn wǎn.",en:"After dinner, friends made toasts and everyone chatted late into the night."}],
+  gloss:[{hz:"餐厅",py:"cāntīng",en:"restaurant"},{hz:"服务员",py:"fúwùyuán",en:"waiter / server"},{hz:"虾",py:"xiā",en:"shrimp"}],
+  words:["haixian","caidan","sushi2","guomin","kao","zheng","weidao","la","xian1","kougan","ruan","cui","gan","jingjiu","liaotian"],
+  qs:[
+   {q:"Why can't the narrator's wife eat shrimp?", correct:"She is allergic to seafood", wrong:["She is vegetarian","It was too spicy","The server said it was dry"]},
+   {q:"How did the fish and vegetables taste?", correct:"A little spicy but very fresh", wrong:["Too salty and dry","Bland and bitter","Sweet and sour"]},
+   {q:"What happened after dinner?", correct:"Friends made toasts and chatted late", wrong:["Everyone went plaza dancing","They ordered takeout","They complained to the server"]}]},
+];
+
+/* Writing prompts — rotating topics; 2-3 of the newest class words get suggested each day */
+const WRITING_TOPICS = [
+ {zh:"你今天做了什么？", en:"What did you do today?"},
+ {zh:"你今天吃了什么？味道怎么样？", en:"What did you eat today? How did it taste?"},
+ {zh:"这个周末你想做什么？", en:"What do you want to do this weekend?"},
+ {zh:"说一说你的家人。", en:"Tell me about your family."},
+ {zh:"你的社区怎么样？", en:"What is your neighborhood like?"},
+ {zh:"你喜欢什么运动？为什么？", en:"What sports do you like? Why?"},
+ {zh:"你今天的身体怎么样？", en:"How is your health / body feeling today?"},
+ {zh:"你想去哪里旅行？", en:"Where do you want to travel?"},
+];
+
+/* Per-character pinyin lookup for speaking feedback.
+   Built from VOCAB (py is space-separated per char) + common characters
+   likely to appear in speech-recognition output. Heteronyms use the
+   most common reading — close enough for sound comparison. */
+const COMMON_PY = {
+ "我":"wǒ","你":"nǐ","他":"tā","她":"tā","是":"shì","的":"de","了":"le","在":"zài","有":"yǒu","不":"bù",
+ "一":"yī","二":"èr","三":"sān","四":"sì","五":"wǔ","六":"liù","七":"qī","八":"bā","九":"jiǔ","十":"shí",
+ "个":"gè","人":"rén","大":"dà","小":"xiǎo","上":"shàng","下":"xià","中":"zhōng","天":"tiān","日":"rì","月":"yuè",
+ "年":"nián","好":"hǎo","很":"hěn","这":"zhè","那":"nà","都":"dōu","会":"huì","能":"néng","要":"yào","去":"qù",
+ "来":"lái","吃":"chī","喝":"hē","说":"shuō","话":"huà","看":"kàn","听":"tīng","读":"dú","写":"xiě","学":"xué",
+ "校":"xiào","家":"jiā","里":"lǐ","外":"wài","面":"miàn","前":"qián","后":"hòu","左":"zuǒ","右":"yòu","东":"dōng",
+ "西":"xī","南":"nán","北":"běi","开":"kāi","关":"guān","做":"zuò","买":"mǎi","卖":"mài","多":"duō","少":"shǎo",
+ "块":"kuài","钱":"qián","点":"diǎn","分":"fēn","时":"shí","候":"hòu","现":"xiàn","昨":"zuó","明":"míng","今":"jīn",
+ "早":"zǎo","晚":"wǎn","饭":"fàn","菜":"cài","水":"shuǐ","茶":"chá","牛":"niú","奶":"nǎi","肉":"ròu","鱼":"yú",
+ "鸡":"jī","蛋":"dàn","米":"mǐ","包":"bāo","想":"xiǎng","爱":"ài","喜":"xǐ","欢":"huān","跟":"gēn","和":"hé",
+ "朋":"péng","友":"yǒu","工":"gōng","作":"zuò","忙":"máng","累":"lèi","睡":"shuì","觉":"jiào","起":"qǐ","床":"chuáng",
+ "走":"zǒu","跑":"pǎo","车":"chē","飞":"fēi","机":"jī","火":"huǒ","站":"zhàn","路":"lù","口":"kǒu","街":"jiē",
+ "道":"dào","市":"shì","城":"chéng","打":"dǎ","电":"diàn","手":"shǒu","新":"xīn","旧":"jiù","高":"gāo","长":"cháng",
+ "短":"duǎn","冷":"lěng","热":"rè","雨":"yǔ","雪":"xuě","风":"fēng","生":"shēng","病":"bìng","医":"yī","院":"yuàn",
+ "药":"yào","疼":"téng","头":"tóu","脚":"jiǎo","眼":"yǎn","睛":"jīng","耳":"ěr","鼻":"bí","嘴":"zuǐ","身":"shēn",
+ "体":"tǐ","重":"zhòng","快":"kuài","慢":"màn","远":"yuǎn","近":"jìn","进":"jìn","出":"chū","回":"huí","还":"hái",
+ "给":"gěi","让":"ràng","被":"bèi","把":"bǎ","比":"bǐ","更":"gèng","最":"zuì","太":"tài","真":"zhēn","也":"yě",
+ "就":"jiù","只":"zhǐ","但":"dàn","因":"yīn","为":"wèi","所":"suǒ","以":"yǐ","如":"rú","果":"guǒ","虽":"suī",
+ "然":"rán","可":"kě","应":"yīng","该":"gāi","已":"yǐ","经":"jīng","常":"cháng","非":"fēi","玩":"wán","游":"yóu",
+ "戏":"xì","音":"yīn","歌":"gē","舞":"wǔ","画":"huà","书":"shū","本":"běn","班":"bān","级":"jí","老":"lǎo",
+ "师":"shī","同":"tóng","事":"shì","理":"lǐ","公":"gōng","司":"sī","商":"shāng","店":"diàn","衣":"yī","服":"fú",
+ "鞋":"xié","红":"hóng","黄":"huáng","蓝":"lán","绿":"lǜ","白":"bái","黑":"hēi","颜":"yán","色":"sè","星":"xīng",
+ "期":"qī","周":"zhōu","末":"mò","假":"jià","节":"jié","礼":"lǐ","物":"wù","妈":"mā","爸":"bà","姐":"jiě",
+ "妹":"mèi","哥":"gē","弟":"dì","儿":"ér","女":"nǚ","孩":"hái","子":"zi","名":"míng","字":"zì","什":"shén",
+ "么":"me","谁":"shéi","哪":"nǎ","几":"jǐ","两":"liǎng","百":"bǎi","千":"qiān","万":"wàn","元":"yuán","号":"hào",
+ "等":"děng","帮":"bāng","找":"zhǎo","送":"sòng","拿":"ná","放":"fàng","用":"yòng","知":"zhī","记":"jì","忘":"wàng",
+ "意":"yì","思":"sī","对":"duì","错":"cuò","问":"wèn","题":"tí","答":"dá","试":"shì","考":"kǎo","难":"nán",
+ "容":"róng","易":"yì","别":"bié","些":"xiē","每":"měi","次":"cì","又":"yòu","再":"zài","先":"xiān","刚":"gāng",
+ "从":"cóng","到":"dào","过":"guò","着":"zhe","得":"de","地":"de","呢":"ne","吗":"ma","吧":"ba","啊":"a"
+};
+let PY_MAP = null;
+function pyMap(){
+  if(PY_MAP) return PY_MAP;
+  PY_MAP = Object.assign({}, COMMON_PY);
+  // studied vocab: py strings are one syllable per character, so align them
+  allVocab().forEach(v=>{
+    const chars = Array.from(v.hz), syls = v.py.split(/\s+/);
+    if(chars.length === syls.length) chars.forEach((c,i)=>{ PY_MAP[c] = syls[i].toLowerCase(); });
+  });
+  PASSAGES.forEach(p=>p.gloss.forEach(g=>{
+    const chars = Array.from(g.hz), syls = g.py.split(/\s+/);
+    if(chars.length===syls.length) chars.forEach((c,i)=>{ if(!PY_MAP[c]) PY_MAP[c]=syls[i]; });
+  }));
+  return PY_MAP;
+}
+function pinyinOf(text){
+  const map = pyMap();
+  return Array.from(hanziOnly(text)).map(c=>map[c]||"?").join(" ");
+}
+
 const TONE_MARKS = {1:"ˉ",2:"ˊ",3:"ˇ",4:"ˋ",5:"·"};
 const SKILLS = ["rec","lis","spk","tone"];
 const SKILL_LABELS = {rec:"recognition",lis:"listening",spk:"speaking",tone:"tones"};
@@ -364,6 +553,7 @@ function defaultState(){
     xp:0,
     time:{total:0, byDay:{}},
     lessons:{},            // dateStr -> {reading,speaking,listening}
+    writing:{},            // dateStr -> {prompt, text, ts} — reviewed by Claude each morning
     tests:[],              // {date, score, total}
     custom:[],             // user-added vocab entries
     activity:{},           // dateStr -> true (for streak)
@@ -750,7 +940,7 @@ function renderLessonHome(m){
       <div style="margin-top:8px">${focusList}</div>
     </div>
     <div class="lsec" onclick="startReading()">
-      <div><div class="t">📖 Reading 阅读</div><div class="d">3 sentences · comprehension · ~3 min</div></div>
+      <div><div class="t">📖 Reading 阅读</div><div class="d">a new story from your words · ~4 min</div></div>
       <div class="done">${ls.reading?"✓":"›"}</div>
     </div>
     <div class="lsec" onclick="startSpeaking()">
@@ -758,54 +948,142 @@ function renderLessonHome(m){
       <div class="done">${ls.speaking?"✓":"›"}</div>
     </div>
     <div class="lsec" onclick="startListening()">
-      <div><div class="t">👂 Listening 听力</div><div class="d">hear it, pick the meaning · ~3 min</div></div>
+      <div><div class="t">👂 Listening 听力</div><div class="d">audio-first story + questions · ~3 min</div></div>
       <div class="done">${ls.listening?"✓":"›"}</div>
+    </div>
+    <div class="lsec" onclick="startWriting()">
+      <div><div class="t">✍️ Writing 写作 <span style="font-size:11px;color:var(--ink-soft);font-weight:400">optional</span></div>
+      <div class="d">3-4 sentences about your day · Claude reviews it each morning</div></div>
+      <div class="done">${state.writing[todayStr()]?"✓":"›"}</div>
     </div>`;
 }
 
-/* ---- Reading section ---- */
-function startReading(){
-  const L = lessonToday();
-  let i = 0, correct = 0;
+/* ---- Writing section ---- */
+function newestWeekWords(n){
+  const wk = VOCAB[VOCAB.length-1].week;
+  const pool = VOCAB.filter(v=>v.week===wk);
+  return seededShuffle(pool, mulberry32(hashStr(todayStr()+"w"))).slice(0,n);
+}
+function startWriting(){
   const m = $("#main");
-  function step(){
-    if(i >= L.sentences.length){
-      lessonState().reading = true; state.activity[todayStr()]=true; save();
-      sectionDone(m, "Reading done!", correct, L.sentences.length, renderLessonHome);
+  const topic = WRITING_TOPICS[hashStr(todayStr()) % WRITING_TOPICS.length];
+  const sugg = newestWeekWords(3);
+  const existing = state.writing[todayStr()];
+  m.innerHTML = `
+    ${togglesHTML()}
+    <div class="card ${state.settings.pinyin?"show-py":""}">
+      <div class="qprog">Writing 写作 · today's prompt</div>
+      <div class="mid-hz" style="line-height:1.5">${esc(topic.zh)}</div>
+      <div class="py">${esc(topic.en)}</div>
+      <p class="note" style="margin:10px 0 4px">Write at least 3-4 short sentences in Chinese. Try to use this week's words:</p>
+      <div style="display:flex;gap:6px;flex-wrap:wrap;margin-bottom:10px">
+        ${sugg.map(v=>`<span class="catpill">${esc(v.hz)} ${esc(v.py)} — ${esc(v.en)}</span>`).join("")}
+      </div>
+      <textarea class="field" id="wrText" rows="6" style="resize:vertical;font-size:18px;line-height:1.6" placeholder="今天我……">${existing?esc(existing.text):""}</textarea>
+      <div class="feedback" id="fb"></div>
+      <div class="btn-row">
+        <button class="btn" onclick="saveWriting()">${existing?"Update entry":"Save entry"}</button>
+        <button class="btn ghost" onclick="renderLessonHome(document.querySelector('#main'))">Back</button>
+      </div>
+      <p class="note" style="margin-top:10px">Saved entries go into your progress file — Claude checks each morning, reviews the grammar, and leaves feedback in PROGRESS.md and your morning reminder.</p>
+    </div>`;
+  window.saveWriting = ()=>{
+    const text = $("#wrText").value.trim();
+    const fb = $("#fb");
+    const hanCount = (text.match(/[一-鿿]/g)||[]).length;
+    const sentences = (text.match(/[。！？.!?；;]/g)||[]).length;
+    if(hanCount < 15 || (sentences < 3 && hanCount < 40)){
+      fb.className = "feedback bad";
+      fb.textContent = "再写一点！ Aim for at least 3-4 short sentences (end them with 。).";
       return;
     }
-    const s = L.sentences[i];
-    const sWords = s.words.map(id=>allVocab().find(v=>v.id===id)).filter(Boolean);
-    const wrongs = shuffle(SENTENCES.filter(x=>x!==s)).slice(0,2).map(x=>x.en);
-    const opts = shuffle([{t:s.en,ok:true}, ...wrongs.map(t=>({t,ok:false}))]);
-    // sentence hanzi w/ tone marks unavailable per-char for sentences; show plain hanzi large + optional pinyin
-    m.innerHTML = `
-      ${togglesHTML()}
-      <div class="card ${state.settings.pinyin?"show-py":""}">
-        <div class="qprog">Reading · ${i+1} / ${L.sentences.length}</div>
-        <div class="mid-hz" style="line-height:1.6">${esc(s.hz)}</div>
+    const first = !state.writing[todayStr()];
+    state.writing[todayStr()] = {prompt:topic.zh, text, ts:Date.now()};
+    if(first) state.xp = (state.xp||0) + 25;
+    state.activity[todayStr()] = true;
+    save();
+    fb.className = "feedback ok";
+    fb.textContent = "写得好！ Saved" + (first ? " (+25 XP)" : "") + " — Claude will review it in your morning feedback.";
+  };
+  activeRerender = startWriting;
+}
+
+/* ---- Reading section: a full new passage + comprehension ---- */
+function todayPassage(offset){
+  return PASSAGES[(hashStr(todayStr()) + (offset||0)) % PASSAGES.length];
+}
+function passageHTML(p, showText){
+  if(!showText) return "";
+  return `
+    <h2>${esc(p.title)} <span style="font-weight:400;font-size:12px;color:var(--ink-soft)">${esc(p.titleEn)}</span></h2>
+    ${p.s.map(s=>`
+      <div class="sentence-line" style="font-size:20px;line-height:1.7">${esc(s.hz)}
         <div class="py">${esc(s.py)}</div>
-        <button class="btn ghost small" style="margin-top:8px" onclick="speak('${esc(s.hz)}')">🔊 hear it</button>
-        <h3>What does it mean?</h3>
-        <div class="opts">${opts.map((o,j)=>`<button class="opt" data-ok="${o.ok}" onclick="answerReading(this)">${esc(o.t)}</button>`).join("")}</div>
-        <div class="feedback" id="fb"></div>
-        <div class="btn-row"><button class="btn" id="nextBtn" style="display:none" onclick="__next()">Next →</button></div>
-      </div>`;
-    window.answerReading = btn=>{
+      </div>`).join("")}
+    <div style="margin-top:10px;display:flex;gap:6px;flex-wrap:wrap">
+      ${p.gloss.map(g=>`<span class="catpill">生词 ${esc(g.hz)} ${esc(g.py)} — ${esc(g.en)}</span>`).join("")}
+    </div>`;
+}
+function passageQuiz(p, skill, sectionKey, doneTitle){
+  const m = $("#main");
+  let i = -1, correct = 0; // i === -1 → show passage first
+  const isListening = skill === "lis";
+  function step(){
+    if(i >= p.qs.length){
+      lessonState()[sectionKey] = true; state.activity[todayStr()]=true; save();
+      sectionDone(m, doneTitle, correct, p.qs.length, renderLessonHome);
+      return;
+    }
+    if(i === -1){
+      m.innerHTML = `
+        ${togglesHTML()}
+        <div class="card ${state.settings.pinyin?"show-py":""}">
+          <div class="qprog">${isListening?"Listening 听力":"Reading 阅读"} · new passage</div>
+          ${isListening
+            ? `<h2>${esc(p.title)}</h2>
+               <p class="note">Listen first — the text stays hidden until you answer the questions. Play it as many times as you like.</p>
+               <div class="center" style="margin:18px 0"><button class="speaker" onclick="playPassage()">🔊</button><p class="note" style="margin-top:6px">play the story</p></div>
+               <div style="display:flex;gap:6px;flex-wrap:wrap">${p.gloss.map(g=>`<span class="catpill">生词 ${esc(g.hz)} ${esc(g.py)} — ${esc(g.en)}</span>`).join("")}</div>`
+            : passageHTML(p, true) + `<div class="btn-row"><button class="btn ghost small" onclick="playPassage()">🔊 hear the passage</button></div>`}
+          <div class="btn-row"><button class="btn" onclick="__next()">Questions →</button></div>
+        </div>`;
+    } else {
+      const q = p.qs[i];
+      const opts = shuffle([{t:q.correct,ok:true}, ...q.wrong.map(t=>({t,ok:false}))]);
+      m.innerHTML = `
+        ${togglesHTML()}
+        <div class="card">
+          <div class="qprog">${isListening?"Listening":"Reading"} · question ${i+1} / ${p.qs.length}</div>
+          ${isListening?`<div class="center" style="margin:4px 0 10px"><button class="btn ghost small" onclick="playPassage()">🔊 replay the story</button></div>`:""}
+          <h3 style="font-size:15px;color:var(--ink)">${esc(q.q)}</h3>
+          <div class="opts">${opts.map(o=>`<button class="opt" data-ok="${o.ok}" onclick="ansPassage(this)">${esc(o.t)}</button>`).join("")}</div>
+          <div class="feedback" id="fb"></div>
+          <div id="reveal"></div>
+          <div class="btn-row"><button class="btn" id="nextBtn" style="display:none" onclick="__next()">${i+1<p.qs.length?"Next →":"Finish"}</button></div>
+        </div>`;
+    }
+    window.playPassage = ()=>speak(p.s.map(s=>s.hz).join(""));
+    window.ansPassage = btn=>{
       const ok = btn.dataset.ok==="true";
-      document.querySelectorAll(".opt").forEach(b=>{ b.disabled = true; if(b.dataset.ok==="true") b.classList.add("correct"); });
+      document.querySelectorAll(".opt").forEach(b=>{ b.disabled=true; if(b.dataset.ok==="true") b.classList.add("correct"); });
       if(!ok) btn.classList.add("wrong"); else correct++;
-      sWords.forEach(w=>bump(w.id,"rec",ok));
-      const fb = $("#fb");
-      fb.className = "feedback "+(ok?"ok":"bad");
-      fb.innerHTML = (ok?"对了！ Correct!":"Not quite.")+" &nbsp;<em>"+esc(s.py)+"</em>";
+      shuffle(p.words.slice()).slice(0,3).forEach(id=>bump(id, skill, ok));
+      const fb = $("#fb"); fb.className = "feedback "+(ok?"ok":"bad");
+      fb.textContent = ok ? "对了！ Correct!" : "Not quite — it was: " + q0(btn);
+      // reveal transcript after the final listening question
+      if(isListening && i+1 >= p.qs.length){
+        document.getElementById("reveal").innerHTML =
+          `<div style="margin-top:14px;border-top:1px dashed var(--border);padding-top:10px" class="${state.settings.pinyin?"show-py":""}">${passageHTML(p, true)}</div>`;
+      }
       $("#nextBtn").style.display = "inline-block";
+      function q0(){ const c=document.querySelector('.opt[data-ok="true"]'); return c?c.textContent:""; }
     };
     window.__next = ()=>{ i++; step(); };
     activeRerender = step;
   }
   step();
 }
+function startReading(){ passageQuiz(todayPassage(0), "rec", "reading", "Reading done!"); }
 
 /* ---- Speaking section ---- */
 function startSpeaking(){
@@ -856,8 +1134,8 @@ function startSpeaking(){
         if(ok) correct++;
         fb.className = "feedback "+(ok?"ok":"bad");
         fb.innerHTML = ok
-          ? `说得好！ I heard: <b>${esc(alts[0])}</b>`
-          : `I heard: <b>${esc(alts[0]||"…")}</b> — target: <b>${esc(it.hz)}</b> (${esc(it.py)}). Listen and try again!`;
+          ? `说得好！ I heard: <b>${esc(alts[0])}</b> <em>(${esc(pinyinOf(alts[0]))})</em>`
+          : `I heard: <b>${esc(alts[0]||"…")}</b> <em>(${esc(pinyinOf(alts[0]||""))})</em><br>Target: <b>${esc(it.hz)}</b> <em>(${esc(it.py)})</em><br>Compare the sounds, listen to the model, and try again!`;
         $("#nextBtn").style.display = "inline-block";
       });
     };
@@ -874,56 +1152,8 @@ function startSpeaking(){
   step();
 }
 
-/* ---- Listening section ---- */
-function startListening(){
-  const L = lessonToday();
-  const advanced = userLevel() >= 2.5;
-  const wordsPool = L.focus.slice(0,advanced?3:5);
-  const items = wordsPool.map(v=>({type:"word", v}));
-  if(advanced) L.sentences.slice(0,2).forEach(s=>items.push({type:"sent", s}));
-  let i = 0, correct = 0;
-  const m = $("#main");
-  function step(){
-    if(i >= items.length){
-      lessonState().listening = true; state.activity[todayStr()]=true; save();
-      sectionDone(m, "Listening done!", correct, items.length, renderLessonHome);
-      return;
-    }
-    const it = items[i];
-    const target = it.type==="word" ? it.v.hz : it.s.hz;
-    const answerEn = it.type==="word" ? it.v.en : it.s.en;
-    const ids = it.type==="word" ? [it.v.id] : it.s.words;
-    const sameCat = userLevel()>=2; // harder decoys as you improve
-    const wrongOpts = it.type==="word"
-      ? decoys(it.v,3,sameCat).map(d=>d.en)
-      : shuffle(SENTENCES.filter(x=>x!==it.s)).slice(0,3).map(x=>x.en);
-    const opts = shuffle([{t:answerEn,ok:true}, ...wrongOpts.map(t=>({t,ok:false}))]);
-    m.innerHTML = `
-      ${togglesHTML()}
-      <div class="card center">
-        <div class="qprog">Listening · ${i+1} / ${items.length}</div>
-        <p class="note">Listen, then pick the meaning:</p>
-        <div style="margin:16px 0"><button class="speaker" onclick="speak('${esc(target)}')">🔊</button></div>
-        <div class="opts" style="text-align:left">${opts.map(o=>`<button class="opt" data-ok="${o.ok}" onclick="answerLis(this)">${esc(o.t)}</button>`).join("")}</div>
-        <div class="feedback" id="fb"></div>
-        <div class="btn-row" style="justify-content:center"><button class="btn" id="nextBtn" style="display:none" onclick="__next()">Next →</button></div>
-      </div>`;
-    setTimeout(()=>speak(target), 400);
-    window.answerLis = btn=>{
-      const ok = btn.dataset.ok==="true";
-      document.querySelectorAll(".opt").forEach(b=>{ b.disabled=true; if(b.dataset.ok==="true") b.classList.add("correct"); });
-      if(!ok) btn.classList.add("wrong"); else correct++;
-      ids.forEach(id=>bump(id,"lis",ok));
-      const fb = $("#fb"); fb.className="feedback "+(ok?"ok":"bad");
-      const py = it.type==="word"?it.v.py:it.s.py;
-      fb.innerHTML = `${ok?"对了！":"It was:"} <b>${esc(target)}</b> — <em>${esc(py)}</em>`;
-      $("#nextBtn").style.display="inline-block";
-    };
-    window.__next = ()=>{ i++; step(); };
-    activeRerender = step;
-  }
-  step();
-}
+/* ---- Listening section: audio-first passage ---- */
+function startListening(){ passageQuiz(todayPassage(3), "lis", "listening", "Listening done!"); }
 
 function sectionDone(m, title, correct, total, back){
   state.xp = (state.xp||0) + 20 + (correct===total ? 15 : 0); save();
@@ -1220,7 +1450,7 @@ function startTest(idFilter, n){
           if(alts===null){ const fb=$("#fb"); fb.className="feedback bad"; fb.textContent="Didn't catch it — try again or self-grade."; $("#selfGrade").hidden=false; return; }
           const ok = speechMatch(q.v.hz, alts);
           bump(q.v.id,"spk",ok);
-          finishQ(ok, ok?`I heard <b>${esc(alts[0])}</b> 👏`:`I heard <b>${esc(alts[0]||"…")}</b> — it should be <b>${esc(q.v.hz)}</b> (${esc(q.v.py)})`);
+          finishQ(ok, ok?`I heard <b>${esc(alts[0])}</b> <em>(${esc(pinyinOf(alts[0]))})</em> 👏`:`I heard <b>${esc(alts[0]||"…")}</b> <em>(${esc(pinyinOf(alts[0]||""))})</em><br>It should be <b>${esc(q.v.hz)}</b> <em>(${esc(q.v.py)})</em> — compare the sounds`);
         });
       };
       window.gradeT = ok=>{ bump(q.v.id,"spk",ok); finishQ(ok, `<b>${esc(q.v.hz)}</b> — ${esc(q.v.py)}`); };
