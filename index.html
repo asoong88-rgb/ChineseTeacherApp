@@ -152,6 +152,9 @@
     }
   }
 </style>
+<script src="https://www.gstatic.com/firebasejs/10.13.2/firebase-app-compat.js"></script>
+<script src="https://www.gstatic.com/firebasejs/10.13.2/firebase-auth-compat.js"></script>
+<script src="https://www.gstatic.com/firebasejs/10.13.2/firebase-firestore-compat.js"></script>
 </head>
 <body>
 <header>
@@ -567,7 +570,7 @@ function loadState(){
   }catch(e){}
   return defaultState();
 }
-function save(){ state.savedAt = Date.now(); localStorage.setItem(LS_KEY, JSON.stringify(state)); writeFile(); }
+function save(){ state.savedAt = Date.now(); localStorage.setItem(LS_KEY, JSON.stringify(state)); writeFile(); pushCloud(); }
 function allVocab(){ return VOCAB.concat(state.custom||[]); }
 function wordState(id){
   if(!state.words[id]) state.words[id] = {rec:0,lis:0,spk:0,tone:0,last:{},seen:0,right:0,wrong:0};
@@ -802,20 +805,65 @@ function renderDash(m){
       <h2>Mastery by topic</h2>
       ${catRows}
     </div>
+    ${renderCloudCard()}
     <div class="card">
-      <h2>Progress tracking</h2>
+      <h2>💾 Local backup file <span style="font-weight:400;font-size:12px;color:var(--ink-soft)">(this Mac only)</span></h2>
       ${syncNeedsClick ? `
         <p class="note">Your synced progress file is ready — one tap to reconnect it for this session.</p>
         <div class="btn-row"><button class="btn small" onclick="resumeSync()">🔄 Reconnect progress file</button></div>`
       : fileHandle ? `
         <p class="note">✅ Auto-saving to <b>chinese-progress.json</b> — your progress is stored in the app folder every time you play.</p>`
       : fsSupported() ? `
-        <p class="note">Progress saves in this browser automatically. For extra safety, link a progress file once — the app will then auto-save to <b>chinese-progress.json</b> in the app folder (pick the Chinese Teacher folder when asked).</p>
+        <p class="note">Optional extra backup: link a local file and the app will also auto-save to <b>chinese-progress.json</b> in the app folder (pick the Chinese Teacher folder when asked).</p>
         <div class="btn-row"><button class="btn small" onclick="linkFile()">🔗 Set up file auto-save</button></div>`
       : `
         <p class="note">Progress saves in this browser automatically.</p>`}
     </div>`;
 }
+function renderCloudCard(){
+  if(!cloudAvailable()){
+    return `<div class="card"><h2>☁️ Phone ↔ Mac sync</h2><p class="note">Sync isn't available in this preview window. Open the installed app (or the GitHub Pages link) to sync between devices.</p></div>`;
+  }
+  if(cloudUser){
+    return `<div class="card"><h2>☁️ Phone ↔ Mac sync</h2>
+      <p class="note">✅ Signed in as <b>${esc(cloudUser.email)}</b> — sign into the same account on your other device and progress merges automatically.</p>
+      <div class="btn-row"><button class="btn ghost small" onclick="cloudSignOutUI()">Sign out</button></div>
+    </div>`;
+  }
+  return `<div class="card">
+    <h2>☁️ Phone ↔ Mac sync</h2>
+    <p class="note">Sign in here and on your other device with the same email + password (just for this app) to merge progress everywhere, automatically.</p>
+    <input class="field" id="cloudEmail" placeholder="Email" type="email" autocomplete="email">
+    <input class="field" id="cloudPass" placeholder="Password (min 6 characters)" type="password" autocomplete="current-password">
+    <div class="feedback" id="cloudFb"></div>
+    <div class="btn-row">
+      <button class="btn small" onclick="cloudSignInUI()">Sign in</button>
+      <button class="btn sec small" onclick="cloudSignUpUI()">Create account</button>
+    </div>
+  </div>`;
+}
+function friendlyAuthError(e){
+  const code = (e && e.code) || "";
+  if(code.includes("email-already-in-use")) return "That email already has an account — try Sign in instead.";
+  if(code.includes("wrong-password") || code.includes("invalid-credential") || code.includes("invalid-login-credentials")) return "Wrong email or password — try again.";
+  if(code.includes("user-not-found")) return "No account with that email yet — try Create account.";
+  if(code.includes("weak-password")) return "Password needs to be at least 6 characters.";
+  if(code.includes("invalid-email")) return "That doesn't look like a valid email address.";
+  return "Something went wrong — check your connection and try again.";
+}
+async function cloudSignInUI(){
+  const email = $("#cloudEmail").value.trim(), pass = $("#cloudPass").value;
+  const fb = $("#cloudFb");
+  try{ await auth.signInWithEmailAndPassword(email, pass); }
+  catch(e){ fb.className="feedback bad"; fb.textContent = friendlyAuthError(e); }
+}
+async function cloudSignUpUI(){
+  const email = $("#cloudEmail").value.trim(), pass = $("#cloudPass").value;
+  const fb = $("#cloudFb");
+  try{ await auth.createUserWithEmailAndPassword(email, pass); }
+  catch(e){ fb.className="feedback bad"; fb.textContent = friendlyAuthError(e); }
+}
+function cloudSignOutUI(){ if(unsubscribeCloud) unsubscribeCloud(); auth.signOut(); }
 function weakIds(){
   return allVocab()
     .filter(v=>state.words[v.id] && state.words[v.id].seen>0 && masteryAvg(v.id)<3)
@@ -905,6 +953,58 @@ async function flushFile(){
     await w.write(JSON.stringify(state, null, 1));
     await w.close();
   }catch(e){}
+}
+
+/* ===================== cloud sync (Firebase) =====================
+   Lets progress follow Bailey across phone + Mac. Sign-in is a simple
+   email/password just for this app (unrelated to any real Google
+   account). Everything here degrades silently if the Firebase SDK
+   didn't load — e.g. inside a sandboxed preview that blocks outside
+   network calls — so local-only mode always keeps working. */
+const firebaseConfig = {
+  apiKey: "AIzaSyD4pEoGxAqkJGuR95Y3SzM2jUjHHnyTzHQ",
+  authDomain: "chinese-teacher-4c0f6.firebaseapp.com",
+  projectId: "chinese-teacher-4c0f6",
+  storageBucket: "chinese-teacher-4c0f6.firebasestorage.app",
+  messagingSenderId: "266023568359",
+  appId: "1:266023568359:web:9108d0264c7435042ff342"
+};
+let cloudReady = false, cloudUser = null, db = null, auth = null, unsubscribeCloud = null, cloudWriteTimer = null;
+function cloudAvailable(){ return typeof firebase !== "undefined"; }
+function initCloud(){
+  if(!cloudAvailable()) return;
+  try{
+    firebase.initializeApp(firebaseConfig);
+    auth = firebase.auth();
+    db = firebase.firestore();
+    db.enablePersistence({synchronizeTabs:true}).catch(()=>{});
+    cloudReady = true;
+    auth.onAuthStateChanged(user=>{
+      cloudUser = user;
+      if(user) subscribeCloud(user.uid);
+      else if(unsubscribeCloud){ unsubscribeCloud(); unsubscribeCloud=null; }
+      if(currentTab==="dash") render();
+    });
+  }catch(e){ cloudReady = false; }
+}
+function subscribeCloud(uid){
+  if(unsubscribeCloud) unsubscribeCloud();
+  unsubscribeCloud = db.collection("progress").doc(uid).onSnapshot(doc=>{
+    if(!doc.exists){ pushCloud(); return; }
+    const remote = doc.data();
+    if((remote.savedAt||0) > (state.savedAt||0)){
+      state = Object.assign(defaultState(), remote);
+      localStorage.setItem(LS_KEY, JSON.stringify(state));
+      render();
+    }
+  }, ()=>{ /* offline or rules issue — local still works fine */ });
+}
+function pushCloud(){
+  if(!cloudReady || !cloudUser) return;
+  clearTimeout(cloudWriteTimer);
+  cloudWriteTimer = setTimeout(()=>{
+    db.collection("progress").doc(cloudUser.uid).set(state).catch(()=>{});
+  }, 800);
 }
 
 /* ===================== toggles ===================== */
@@ -1490,6 +1590,7 @@ if("serviceWorker" in navigator){ navigator.serviceWorker.register("sw.js").catc
 
 render();
 tryRestoreFile();
+initCloud();
 </script>
 </body>
 </html>
