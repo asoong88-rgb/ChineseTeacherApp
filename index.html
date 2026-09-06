@@ -351,6 +351,28 @@ const VOCAB = [
  {id:"xueli",hz:"学历",py:"xué lì",tones:[2,4],en:"education background",cat:"Education",week:"Education (7/25)"},
  {id:"hushi",hz:"护士",py:"hù shì",tones:[4,4],en:"nurse",cat:"Education",week:"Education (7/25)"},
  {id:"zuoye",hz:"作业",py:"zuò yè",tones:[4,4],en:"homework",cat:"Education",week:"Education (7/25)"},
+ // ---- Hungry Ghost Festival (9/5/2026, class dialogue) ----
+ {id:"zuijin",hz:"最近",py:"zuì jìn",tones:[4,4],en:"recently / lately",cat:"Festival & Culture",week:"Ghost Festival (9/5)"},
+ {id:"jie",hz:"街",py:"jiē",tones:[1],en:"street",cat:"Festival & Culture",week:"Ghost Festival (9/5)"},
+ {id:"nongli",hz:"农历",py:"nóng lì",tones:[2,4],en:"lunar calendar",cat:"Festival & Culture",week:"Ghost Festival (9/5)"},
+ {id:"guiyue",hz:"鬼月",py:"guǐ yuè",tones:[3,4],en:"Ghost Month",cat:"Festival & Culture",week:"Ghost Festival (9/5)"},
+ {id:"guimenguan",hz:"鬼门关",py:"guǐ mén guān",tones:[3,2,1],en:"gate of the ghost realm",cat:"Festival & Culture",week:"Ghost Festival (9/5)"},
+ {id:"qushi",hz:"去世",py:"qù shì",tones:[4,4],en:"to pass away",cat:"Festival & Culture",week:"Ghost Festival (9/5)"},
+ {id:"jinji",hz:"禁忌",py:"jìn jì",tones:[4,4],en:"taboo",cat:"Festival & Culture",week:"Ghost Festival (9/5)"},
+ {id:"jianbang",hz:"肩膀",py:"jiān bǎng",tones:[1,3],en:"shoulder",cat:"Festival & Culture",week:"Ghost Festival (9/5)"},
+ {id:"chuikoushao",hz:"吹口哨",py:"chuī kǒu shào",tones:[1,3,4],en:"to whistle",cat:"Festival & Culture",week:"Ghost Festival (9/5)"},
+ {id:"hebian",hz:"河边",py:"hé biān",tones:[2,1],en:"riverside",cat:"Festival & Culture",week:"Ghost Festival (9/5)"},
+ {id:"huodong",hz:"活动",py:"huó dòng",tones:[2,4],en:"activity / event",cat:"Festival & Culture",week:"Ghost Festival (9/5)"},
+ {id:"zhongyuanjie",hz:"中元节",py:"zhōng yuán jié",tones:[1,2,2],en:"Zhongyuan (Ghost) Festival",cat:"Festival & Culture",week:"Ghost Festival (9/5)"},
+ {id:"zhiqian",hz:"纸钱",py:"zhǐ qián",tones:[3,2],en:"joss paper / spirit money",cat:"Festival & Culture",week:"Ghost Festival (9/5)"},
+ {id:"shaoxiang",hz:"烧香",py:"shāo xiāng",tones:[1,1],en:"to burn incense",cat:"Festival & Culture",week:"Ghost Festival (9/5)"},
+ {id:"hedeng",hz:"河灯",py:"hé dēng",tones:[2,1],en:"river lantern",cat:"Festival & Culture",week:"Ghost Festival (9/5)"},
+ {id:"guihun",hz:"鬼魂",py:"guǐ hún",tones:[3,2],en:"ghost / spirit",cat:"Festival & Culture",week:"Ghost Festival (9/5)"},
+ {id:"jili",hz:"吉利",py:"jí lì",tones:[2,4],en:"auspicious / lucky",cat:"Festival & Culture",week:"Ghost Festival (9/5)"},
+ {id:"wanshengjie",hz:"万圣节",py:"wàn shèng jié",tones:[4,4,2],en:"Halloween",cat:"Festival & Culture",week:"Ghost Festival (9/5)"},
+ {id:"yansu",hz:"严肃",py:"yán sù",tones:[2,4],en:"serious / solemn",cat:"Festival & Culture",week:"Ghost Festival (9/5)"},
+ {id:"jinian",hz:"纪念",py:"jì niàn",tones:[4,4],en:"to commemorate",cat:"Festival & Culture",week:"Ghost Festival (9/5)"},
+ {id:"zuxian",hz:"祖先",py:"zǔ xiān",tones:[3,1],en:"ancestors",cat:"Festival & Culture",week:"Ghost Festival (9/5)"},
 ];
 
 /* Sentences from the notebook + natural combinations of learned words */
@@ -394,6 +416,9 @@ const SENTENCES = [
  {hz:"我岳母很在意孩子的教育，她觉得环境很重要。",py:"Wǒ yuèmǔ hěn zàiyì háizi de jiàoyù, tā juéde huánjìng hěn zhòngyào.",en:"My mother-in-law cares a lot about the kids' education — she thinks environment matters.",words:["zaiyi","jiaoyu","huanjing"]},
  {hz:"我的同学决定去加州留学。",py:"Wǒ de tóngxué juédìng qù Jiāzhōu liúxué.",en:"My classmate decided to study abroad in California.",words:["tongxue","jueding","jiazhou","liuxue"]},
  {hz:"这个工作对学历有要求，要大学毕业。",py:"Zhège gōngzuò duì xuélì yǒu yāoqiú, yào dàxué bìyè.",en:"This job has education requirements — you need a university degree.",words:["gongzuo","xueli","yaoqiu","daxue"]},
+ {hz:"农历七月是鬼月，有很多禁忌，晚上不要吹口哨。",py:"Nónglì qīyuè shì guǐyuè, yǒu hěn duō jìnjì, wǎnshang bú yào chuī kǒushào.",en:"The seventh lunar month is Ghost Month — many taboos; don't whistle at night.",words:["nongli","guiyue","jinji","chuikoushao"]},
+ {hz:"中元节那天，我们烧香、烧纸钱来纪念祖先。",py:"Zhōngyuánjié nà tiān, wǒmen shāo xiāng, shāo zhǐqián lái jìniàn zǔxiān.",en:"On Ghost Festival day, we burn incense and spirit money to commemorate our ancestors.",words:["zhongyuanjie","shaoxiang","zhiqian","jinian","zuxian"]},
+ {hz:"最近街上人很少，因为大家相信这个月不太吉利。",py:"Zuìjìn jiē shang rén hěn shǎo, yīnwèi dàjiā xiāngxìn zhège yuè bú tài jílì.",en:"There are few people on the street lately, because everyone believes this month isn't very auspicious.",words:["zuijin","jie","jili"]},
 ];
 
 /* =====================================================================
@@ -516,6 +541,22 @@ const PASSAGES = [
    {q:"Why can't the narrator's wife eat shrimp?", correct:"She is allergic to seafood", wrong:["She is vegetarian","It was too spicy","The server said it was dry"]},
    {q:"How did the fish and vegetables taste?", correct:"A little spicy but very fresh", wrong:["Too salty and dry","Bland and bitter","Sweet and sour"]},
    {q:"What happened after dinner?", correct:"Friends made toasts and chatted late", wrong:["Everyone went plaza dancing","They ordered takeout","They complained to the server"]}]},
+ {id:"p_ghost", title:"农历七月", titleEn:"The Seventh Lunar Month",
+  s:[
+   {hz:"最近街上怎么人少了？",py:"Zuìjìn jiē shang zěnme rén shǎo le?",en:"Why are there fewer people on the street lately?"},
+   {hz:"因为是农历七月，晚上很多人不出门。",py:"Yīnwèi shì nónglì qīyuè, wǎnshang hěn duō rén bù chūmén.",en:"Because it's the seventh lunar month — many people don't go out at night."},
+   {hz:"农历七月是鬼月，我们相信鬼门关会打开，去世的人会回来。",py:"Nónglì qīyuè shì guǐyuè, wǒmen xiāngxìn guǐménguān huì dǎkāi, qùshì de rén huì huílái.",en:"The seventh month is Ghost Month — we believe the ghost gate opens and the dead return."},
+   {hz:"有很多禁忌：晚上不要拍别人肩膀、不要吹口哨、不要去河边游泳。",py:"Yǒu hěn duō jìnjì: wǎnshang bú yào pāi biéren jiānbǎng, bú yào chuī kǒushào, bú yào qù hébiān yóuyǒng.",en:"There are many taboos: don't pat people's shoulders, don't whistle, don't swim by the river at night."},
+   {hz:"中元节那天会烧纸钱、烧香、放河灯，给好兄弟送钱和吃的。",py:"Zhōngyuánjié nà tiān huì shāo zhǐqián, shāo xiāng, fàng hédēng, gěi hǎo xiōngdì sòng qián hé chī de.",en:"On Ghost Festival day people burn spirit money and incense, float river lanterns, and offer money and food to the 'good brothers'."},
+   {hz:"“好兄弟”就是鬼魂，我们不说“鬼”，说“好兄弟”比较吉利。",py:"“Hǎo xiōngdì” jiùshì guǐhún, wǒmen bù shuō “guǐ”, shuō “hǎo xiōngdì” bǐjiào jílì.",en:"'Good brothers' means ghosts — we don't say 'ghost'; saying 'good brothers' is more auspicious."},
+   {hz:"这有点像万圣节，但这个更严肃一点，是纪念祖先的日子。",py:"Zhè yǒudiǎn xiàng Wànshèngjié, dàn zhège gèng yánsù yìdiǎn, shì jìniàn zǔxiān de rìzi.",en:"It's a bit like Halloween, but more solemn — a day to commemorate ancestors."}],
+  gloss:[{hz:"相信",py:"xiāngxìn",en:"to believe"},{hz:"出门",py:"chūmén",en:"to go out"},{hz:"好兄弟",py:"hǎo xiōngdì",en:"'good brothers' (polite word for ghosts)"}],
+  words:["zuijin","jie","nongli","guiyue","guimenguan","qushi","jinji","jianbang","chuikoushao","hebian","zhongyuanjie","zhiqian","shaoxiang","hedeng","guihun","jili","wanshengjie","yansu","jinian","zuxian"],
+  qs:[
+   {q:"Why are fewer people on the street?", correct:"It's Ghost Month — people avoid going out at night", wrong:["The weather is too cold","There's a parade downtown","Everyone is traveling"]},
+   {q:"Which is a taboo mentioned?", correct:"Whistling at night", wrong:["Eating meat","Wearing red","Sleeping late"]},
+   {q:"Why say '好兄弟' instead of '鬼'?", correct:"It's more auspicious / lucky", wrong:["It's more formal","It's the official name","Children are listening"]},
+   {q:"How is it different from Halloween?", correct:"It's more solemn — a day to honor ancestors", wrong:["It's only for children","There are costumes and candy","It happens in October"]}]},
  {id:"p_school", title:"孩子的教育", titleEn:"The Kids' Education",
   s:[
    {hz:"我们家在加州，我有两个孩子。",py:"Wǒmen jiā zài Jiāzhōu, wǒ yǒu liǎng gè háizi.",en:"Our family is in California — I have two kids."},
